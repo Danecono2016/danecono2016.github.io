@@ -6,169 +6,163 @@
 <title>Daniel Ebere, P.Eng.</title>
 <meta name="description" content="Daniel Ebere, P.Eng. Mechanical design engineer: enclosures, structural assemblies and switchgear, from concept and CAD through validation and production.">
 <style>
-/* VOICE: plain, direct, professional; a one-page engineer's homepage in the style of a clean Markdown page.
-   IDEA: a README rendered by GitHub: a header table, a line of links, ruled sections, each with "Back to top".
-   PICTURE: the portrait in the header, and line drawings of the equipment he designed beside each project.
-   COLOUR and TYPE: white, near-black ink, GitHub blue links, pale grey rules; the system UI font stack.
-   LAYOUT: one 880px column; header as photo + details; work as image + text rows; stacks on phones. */
-:root{color-scheme:light dark;
- --bg:light-dark(#ffffff,#0d1117);--ink:light-dark(#1f2328,#e6edf3);--mute:light-dark(#59636e,#9198a1);
- --link:light-dark(#0969da,#4493f8);--rule:light-dark(#d1d9e0,#30363d);--soft:light-dark(#f6f8fa,#151b23)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+/* VOICE: plain and direct, a classic hand-built homepage.
+   IDEA: the template Dan chose: dark navy page, gold text, soft blue bracketed links, grey rules.
+   PICTURE: portrait beside the name; small line drawings of his equipment beside each project.
+   COLOUR and TYPE: #141622 ground, #ccab6b text, #88a5d1 links, #d0705e hover; Arial throughout.
+   LAYOUT: 1080px max, header table, bracket link row, rules between sections, "[Back to top]" at the right. */
+:root{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-html{scroll-behavior:smooth}
+html{color:#ccab6b;background:#141622;font:16px/150% Arial,Helvetica,sans-serif;max-width:1080px;margin:0 auto;scroll-behavior:smooth}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans",Helvetica,Arial,sans-serif;overflow-x:clip}
-main{max-width:880px;margin:0 auto;padding:40px max(4vw,16px) 56px}
-a{color:var(--link);text-decoration:none}a:hover{text-decoration:underline}
-a:focus-visible{outline:2px solid var(--link);outline-offset:2px;border-radius:3px}
-h1,h2{margin:0;line-height:1.25;font-weight:600}
-h2{font-size:24px;padding-bottom:6px;border-bottom:1px solid var(--rule);margin:0 0 6px}
-hr{border:0;border-top:1px solid var(--rule);margin:30px 0}
-.top{display:grid;grid-template-columns:190px minmax(0,1fr);gap:32px;align-items:start}
-.top img{width:190px;height:auto;aspect-ratio:3/4;object-fit:cover;object-position:top;border-radius:6px;display:block}
-.top h1{font-size:clamp(30px,5vw,38px)}
-.top h1 span{font-weight:400;color:var(--mute);font-size:.6em;margin-left:8px}
-.top p{margin:4px 0}
-.top .r{font-size:18px}
-.top .c{margin-top:12px;color:var(--mute);font-size:15px}
-.nav{font-weight:600;margin:26px 0 0;padding:12px 0;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);display:flex;flex-wrap:wrap;gap:4px 0}
-.nav a:not(:last-child)::after{content:"-";color:var(--mute);margin:0 10px;display:inline-block}
-.btt{font-size:14px;display:inline-block;margin:0 0 12px}
-ul{padding-left:22px;margin:8px 0}li{margin:5px 0}
-.star::marker{content:"⭐  "}
-.d{color:var(--mute);font-size:14.5px;white-space:nowrap}
-em.v{font-weight:600}
-.job{margin:0 0 18px}
-.job b.t{font-size:17px}
-.job .o{font-style:italic}
-.work{display:grid;grid-template-columns:200px minmax(0,1fr);gap:22px;align-items:center;padding:14px 0;border-bottom:1px solid var(--rule)}
-.work:last-child{border:0}
-.work .im{aspect-ratio:16/10;border:1px solid var(--rule);border-radius:6px;background:var(--soft);color:var(--link)}
-.work .im svg{width:100%;height:100%;display:block}
-.work b{font-size:16.5px}
-.work p{margin:4px 0}
-.tags{font-size:14px;color:var(--mute)}
-.aw li{margin:10px 0}
-.aw .n{display:block;font-style:italic;color:var(--mute);font-size:15px;margin-left:2px}
-table.sk{border-collapse:collapse;width:100%;font-size:15px}
-.sk th,.sk td{border:1px solid var(--rule);padding:8px 12px;text-align:left;vertical-align:top}
-.sk th{background:var(--soft);font-weight:600;width:30%}
-footer{color:var(--mute);font-size:14px;margin-top:36px;padding-top:14px;border-top:1px solid var(--rule)}
+body{margin:8px 12px 40px;overflow-x:clip}
+a:link,a:visited{color:#88a5d1;background:transparent}
+a:hover{color:#d0705e}
+a:focus-visible{outline:2px solid #88a5d1;outline-offset:2px}
+.hl{color:#d0705e;font-weight:bold}
+.aw{color:#1a2942;background:#ccab6b;padding:0 5px;border-radius:2px;font-weight:bold;white-space:nowrap}
+hr{border:0;border-top:1px solid #808080;margin:12px 0}
+h1{font-size:32px;line-height:1.2;margin:0 0 18px}
+h3{font-size:18.72px;margin:18px 0 10px}
+.head{display:grid;grid-template-columns:200px minmax(0,1fr);gap:70px;align-items:start;padding:12px 0 10px}
+.head img{width:200px;height:auto;aspect-ratio:3/4;object-fit:cover;object-position:top;display:block}
+.head h1{margin-top:12px}
+.head p{margin:0 0 16px}
+.nav{font-weight:bold;margin:10px 0 0}
+.nav a{text-decoration:underline}
+ul{padding-left:32px;margin:10px 0}
+ul ul{margin:2px 0}
+li{margin:2px 0}
+.btt{text-align:right;margin:8px 0 4px}
+.pt{display:grid;grid-template-columns:120px minmax(0,1fr);gap:20px;align-items:start;padding:12px 0}
+.pt .im{width:120px;aspect-ratio:3/2;background:#1d2133;border:1px solid #2c3249;color:#88a5d1}
+.pt .im svg{width:100%;height:100%;display:block}
+.pt p{margin:0}
+.sk{border-collapse:collapse;width:100%}
+.sk th,.sk td{text-align:left;vertical-align:top;padding:4px 14px 4px 0}
+.sk th{white-space:nowrap;width:1%}
+footer{margin-top:24px;font-size:14px;opacity:.8}
 @media(max-width:600px){
- main{padding-top:24px}
- .top{grid-template-columns:110px minmax(0,1fr);gap:18px;align-items:start}
- .top img{width:110px}
- .top .r{font-size:16px}
- .work{grid-template-columns:1fr;gap:10px}.work .im{max-width:300px}
- .sk th{width:40%}
+ .head{grid-template-columns:120px minmax(0,1fr);gap:18px}
+ .head img{width:120px}
+ h1{font-size:26px}
+ .pt{grid-template-columns:80px minmax(0,1fr);gap:12px}.pt .im{width:80px}
+ ul{padding-left:22px}
+ .sk th{white-space:normal;width:35%}
 }
 </style>
 </head>
 <body>
-<main id="top">
+<div id="top"></div>
 
-<div class="top">
+<div class="head">
  <img src="photo.jpg" alt="Portrait of Daniel Ebere" width="600" height="798">
  <div>
-  <h1>Daniel Ebere<span>P.Eng.</span></h1>
-  <p class="r">Mechanical Design Engineer</p>
-  <p>S&amp;C Electric Company, Toronto, ON</p>
-  <p>M.Eng. candidate, Systems and Technology, McMaster University</p>
-  <p class="c">Email: <a href="mailto:chrisbooke360@gmail.com">chrisbooke360@gmail.com</a><br>
-   <a href="https://www.linkedin.com/in/danielebere">LinkedIn</a> · <a href="https://github.com/Danecono2016">GitHub</a></p>
+  <h1>Daniel Ebere, P.Eng.</h1>
+  <p><b>Mechanical Design Engineer</b><br>
+   <em>S&amp;C Electric Company, Toronto, ON<br>
+   M.Eng. candidate, Systems and Technology, McMaster University</em></p>
+  <p><strong>Email:</strong> <em><a href="mailto:chrisbooke360@gmail.com">chrisbooke360@gmail.com</a></em></p>
+  <p><strong>Location:</strong> <em>Toronto, Ontario, Canada</em></p>
  </div>
 </div>
 
 <div class="nav">
- <a href="#experience">Professional Experience</a><a href="#work">Selected Work</a><a href="#education">Education &amp; Credentials</a><a href="#skills">Skills</a><a href="https://www.linkedin.com/in/danielebere">LinkedIn</a>
+ <a href="#experience">[Professional Experience]</a> -
+ <a href="#work">[Selected Work]</a> -
+ <a href="#education">[Education &amp; Credentials]</a> -
+ <a href="#skills">[Skills]</a> -
+ <a href="https://www.linkedin.com/in/danielebere">[LinkedIn]</a> -
+ <a href="https://github.com/Danecono2016">[GitHub]</a>
 </div>
+<hr>
 
-<p style="margin-top:22px">I am a Professional Engineer with <b>10 years</b> of experience taking mechanical products from concept and detailed CAD through validation, release and production support. I turn thermal, structural, safety and manufacturability requirements into production-ready specifications and drawings for complex engineered systems. My focus areas:</p>
+<strong>My engineering focuses on:</strong>
 <ul>
- <li class="star"><b>Switchgear and electrical enclosures:</b> sheet metal enclosures and busbar systems for 4.16–46 kV equipment.</li>
- <li class="star"><b>Structural design and validation:</b> FEA, GD&amp;T, tolerance stack-ups and prototype testing.</li>
- <li><b>Design for manufacturing:</b> sheet metal, weldments, coatings and joining, with lean design that cut production cost by 12%.</li>
- <li><b>Automation and smart systems:</b> my current graduate focus at McMaster University.</li>
+ <li><strong>Electrical equipment design:</strong> sheet metal enclosures, ⭐ busbar systems, ⭐ medium and high voltage switchgear (4.16–46 kV).</li>
+ <li><strong>Structural design and validation:</strong> ⭐ FEA, GD&amp;T, tolerance stack-ups, prototype testing.</li>
+ <li><strong>Design for manufacturing:</strong> sheet metal, weldments, coatings and joining, lean design.</li>
+ <li><strong>Automation and smart systems:</strong> my current graduate focus at McMaster University.</li>
 </ul>
-
+<p>Professional Engineer with <span class="hl">10 years</span> of experience taking mechanical products from concept and detailed CAD through validation, release and production support.</p>
 <hr>
-<h2 id="experience">Professional Experience</h2>
-<a class="btt" href="#top">Back to top</a>
-<div id="jobs"></div>
 
+<h3 id="experience">Professional Experience:</h3>
+<ul id="jobs"></ul>
+<div class="btt"><a href="#top">[<b>Back to top</b>]</a></div>
 <hr>
-<h2 id="work">Selected Work</h2>
-<a class="btt" href="#top">Back to top</a>
+
+<h3 id="work">Selected Work:</h3>
 <div id="works"></div>
-
+<div class="btt"><a href="#top">[<b>Back to top</b>]</a></div>
 <hr>
-<h2 id="education">Education &amp; Credentials</h2>
-<a class="btt" href="#top">Back to top</a>
-<ul class="aw">
- <li><b>Master of Engineering, Systems and Technology</b>, McMaster University, Hamilton, ON <span class="d">Sept 2025 to Dec 2026</span>
-  <span class="n">Automation and Smart Systems</span></li>
- <li><b>Bachelor of Engineering, Mechanical Engineering</b> (Manufacturing Engineering Technology), McMaster University <span class="d">2015</span>
-  <span class="n">Graduated summa cum laude. Entrance Scholarship. Coursework in FEA, advanced manufacturing and structural analysis.</span></li>
- <li><b>Certificate in Business Management</b>, Mohawk College, Hamilton, ON <span class="d">2024</span>
-  <span class="n">Leadership and supervision, SWOT analysis, organizational behaviour</span></li>
- <li><b>P.Eng.</b>, Professional Engineers Ontario</li>
- <li><b>Member</b>, McMaster Alumni Association</li>
+
+<h3 id="education">Education &amp; Credentials:</h3>
+<ul>
+ <li><span class="aw">2026</span> <strong>Master of Engineering, Systems and Technology</strong>, McMaster University, Hamilton, ON.
+  <br><em>Automation and Smart Systems, Sept 2025 to Dec 2026.</em></li>
+ <li><span class="aw">2015</span> <strong>Bachelor of Engineering, Mechanical Engineering</strong> (Manufacturing Engineering Technology), McMaster University.
+  <br><em>Graduated summa cum laude. Entrance Scholarship. Coursework in FEA, advanced manufacturing and structural analysis.</em></li>
+ <li><span class="aw">2024</span> <strong>Certificate in Business Management</strong>, Mohawk College, Hamilton, ON.
+  <br><em>Leadership and supervision, SWOT analysis, organizational behaviour.</em></li>
+ <li><strong>P.Eng.</strong>, Professional Engineers Ontario.</li>
+ <li><strong>Member</strong>, McMaster Alumni Association.</li>
 </ul>
-
+<div class="btt"><a href="#top">[<b>Back to top</b>]</a></div>
 <hr>
-<h2 id="skills">Skills</h2>
-<a class="btt" href="#top">Back to top</a>
-<table class="sk"><tbody id="sk"></tbody></table>
 
-<footer>© <span id="yr"></span> Daniel Ebere · Last updated December 2026</footer>
-</main>
+<h3 id="skills">Skills:</h3>
+<table class="sk"><tbody id="sk"></tbody></table>
+<div class="btt"><a href="#top">[<b>Back to top</b>]</a></div>
+<hr>
+
+<footer>© <span id="yr"></span> Daniel Ebere. Last updated December 2026.</footer>
 
 <script>
 {
 const jobs=[
  {t:"Mechanical Design Engineer",o:"S&amp;C Electric Company, Toronto, ON",d:"Aug 2020 to present",
-  b:["Designed and released sheet metal enclosures, busbar systems and sub-assemblies for low, medium and high voltage switchgear (4.16–46 kV).",
-     "Produced detailed 3D models and 2D drawings in Solid Edge and MicroStation, and supported engineering change orders (ECOs) and drawing updates to department standards.",
+  b:["Designed and released sheet metal enclosures, busbar systems and sub-assemblies for low, medium and high voltage switchgear (<strong>4.16–46 kV</strong>).",
+     "Produced detailed 3D models and 2D drawings in <strong>Solid Edge</strong> and <strong>MicroStation</strong>, and supported engineering change orders (ECOs) and drawing updates.",
      "Optimized electrical cabinet designs for thermal and structural performance in line with the National Electrical Safety Code.",
      "Worked with manufacturing, QA and vendors, and mentored junior designers on DFM best practices.",
      "Took part in Agile planning, using Asana for task tracking and project coordination."]},
  {t:"Intermediate Mechanical Designer",o:"AVL Manufacturing, Hamilton, ON",d:"Jan 2020 to Jul 2020",
-  b:["Designed custom enclosures and structural assemblies for diesel generator sets from 75 kW to 2.75 MW, meeting acoustic and thermal performance requirements.",
-     "Created 3D CAD models and 2D fabrication drawings in SolidWorks for CNC machining, laser cutting and sheet metal fabrication.",
-     "Engineered layouts for power conversion systems: generator skids, exhaust routing, fuel systems, HVAC integration and battery enclosures for energy storage.",
-     "Ran FEA on structural frames, generator enclosures and welded assemblies, and took part in design reviews covering tolerance stack-ups, weldment optimization and BOM finalization.",
+  b:["Designed custom enclosures and structural assemblies for diesel generator sets from <strong>75 kW to 2.75 MW</strong>, meeting acoustic and thermal requirements.",
+     "Created 3D CAD models and 2D fabrication drawings in <strong>SolidWorks</strong> for CNC machining, laser cutting and sheet metal fabrication.",
+     "Engineered layouts for generator skids, exhaust routing, fuel systems, HVAC integration and battery enclosures for energy storage.",
+     "Ran <strong>FEA</strong> on structural frames, enclosures and welded assemblies; reviewed tolerance stack-ups, weldments and BOMs.",
      "Coordinated with suppliers on sheet metal forming, plating, coating and joining."]},
  {t:"Industrial Project Designer",o:"Econolift Ltd., Mississauga, ON",d:"Jan 2016 to Dec 2019",
-  b:["Engineered ergonomic pneumatic and hydraulic lift platforms, tilt machines, dumpers, upender assemblies and geared powered turntables to strict load, safety and dimensional tolerances.",
+  b:["Engineered ergonomic pneumatic and hydraulic lift platforms, tilt machines, dumpers, upenders and geared powered turntables to strict load and safety tolerances.",
      "Produced fabrication drawings, BOMs and technical documentation in VISUAL ERP.",
-     "Implemented lean design strategies that improved manufacturability and cut production costs by 12%.",
-     "Led design validation through prototype testing and dimensional checks, and supported shop-floor teams with troubleshooting."]}
+     "Implemented lean design strategies that cut production costs by <span class=\"hl\">12%</span>.",
+     "Led design validation through prototype testing and dimensional checks, and supported shop-floor troubleshooting."]}
 ];
 const ico={
- sw:`<svg viewBox="0 0 180 112" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="40" y="14" width="100" height="86" rx="2"/><line x1="73" y1="14" x2="73" y2="100"/><line x1="107" y1="14" x2="107" y2="100"/>${[0,1,2].map(i=>`<rect x="${46+i*34}" y="22" width="22" height="16" rx="1"/><circle cx="${57+i*34}" cy="60" r="7"/><line x1="${49+i*34}" y1="80" x2="${65+i*34}" y2="80"/><line x1="${49+i*34}" y1="86" x2="${65+i*34}" y2="86"/>`).join('')}<line x1="30" y1="100" x2="150" y2="100" stroke-width="2.4"/></svg>`,
- gen:`<svg viewBox="0 0 180 112" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="22" y="34" width="136" height="58" rx="3"/><rect x="18" y="92" width="144" height="8"/>${Array.from({length:9},(_,i)=>`<line x1="${34+i*7}" y1="46" x2="${34+i*7}" y2="78"/>`).join('')}<rect x="104" y="46" width="38" height="32" rx="1"/><line x1="123" y1="46" x2="123" y2="78"/><path d="M140 34v-18h10"/><circle cx="153" cy="16" r="3"/></svg>`,
- lift:`<svg viewBox="0 0 180 112" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="40" y="28" width="100" height="8" rx="1"/><rect x="36" y="92" width="108" height="8" rx="1"/><path d="M50 36L130 92M130 36L50 92"/><circle cx="90" cy="64" r="3.5"/><path d="M78 80l14-16" stroke-width="4"/><path d="M60 18h60" stroke-dasharray="4 4"/><path d="M90 6v14M86 16l4 4 4-4"/></svg>`,
- fea:`<svg viewBox="0 0 180 112" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.2"><defs><linearGradient id="fe" x1="0" x2="1"><stop offset="0" stop-color="#0969da" stop-opacity=".12"/><stop offset=".7" stop-color="#e3b23c" stop-opacity=".5"/><stop offset="1" stop-color="#cf222e" stop-opacity=".6"/></linearGradient></defs><path d="M24 30h132v20H24z" fill="url(#fe)"/>${Array.from({length:12},(_,i)=>`<line x1="${24+i*11}" y1="30" x2="${24+i*11}" y2="50"/>`).join('')}<line x1="24" y1="40" x2="156" y2="40"/><path d="M24 22v70M16 92h16" stroke-width="2"/><path d="M156 58v22M150 74l6 6 6-6" stroke-width="1.6"/><path d="M24 62q66 6 132 26" stroke-dasharray="4 3"/></svg>`
+ sw:`<svg viewBox="0 0 180 120" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><rect x="40" y="16" width="100" height="88" rx="2"/><line x1="73" y1="16" x2="73" y2="104"/><line x1="107" y1="16" x2="107" y2="104"/>${[0,1,2].map(i=>`<rect x="${46+i*34}" y="24" width="22" height="16" rx="1"/><circle cx="${57+i*34}" cy="62" r="7"/><line x1="${49+i*34}" y1="84" x2="${65+i*34}" y2="84"/>`).join('')}<line x1="30" y1="104" x2="150" y2="104" stroke-width="3"/></svg>`,
+ gen:`<svg viewBox="0 0 180 120" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><rect x="22" y="38" width="136" height="58" rx="3"/><rect x="18" y="96" width="144" height="8"/>${Array.from({length:9},(_,i)=>`<line x1="${34+i*7}" y1="50" x2="${34+i*7}" y2="82"/>`).join('')}<rect x="104" y="50" width="38" height="32" rx="1"/><path d="M140 38v-18h10"/><circle cx="153" cy="20" r="3"/></svg>`,
+ lift:`<svg viewBox="0 0 180 120" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><rect x="40" y="32" width="100" height="8" rx="1"/><rect x="36" y="96" width="108" height="8" rx="1"/><path d="M50 40L130 96M130 40L50 96"/><circle cx="90" cy="68" r="3.5"/><path d="M90 8v16M85 19l5 5 5-5"/></svg>`,
+ fea:`<svg viewBox="0 0 180 120" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5"><defs><linearGradient id="fe" x1="0" x2="1"><stop offset="0" stop-color="#88a5d1" stop-opacity=".15"/><stop offset=".7" stop-color="#ccab6b" stop-opacity=".55"/><stop offset="1" stop-color="#d0705e" stop-opacity=".75"/></linearGradient></defs><path d="M24 34h132v20H24z" fill="url(#fe)"/>${Array.from({length:12},(_,i)=>`<line x1="${24+i*11}" y1="34" x2="${24+i*11}" y2="54"/>`).join('')}<path d="M24 26v70M16 96h16" stroke-width="2.5"/><path d="M156 62v22M150 78l6 6 6-6" stroke-width="2"/><path d="M24 66q66 6 132 26" stroke-dasharray="4 3"/></svg>`
 };
 const works=[
- {i:"sw",t:"Medium and high voltage switchgear enclosures",v:"S&amp;C Electric Company, 2020 to present",p:"Sheet metal enclosures, busbar systems and sub-assemblies for switchgear rated 4.16–46 kV, tuned for thermal and structural performance and released through ECO control.",c:"Solid Edge · MicroStation · Busbar design · Thermal · ECO"},
- {i:"gen",t:"Diesel generator enclosures, 75 kW to 2.75 MW",v:"AVL Manufacturing, 2020",p:"Custom acoustic and thermal enclosures, generator skids, exhaust and fuel routing, HVAC integration and battery enclosures for energy storage units.",c:"SolidWorks · FEA · Weldments · DFM · CNC and laser"},
- {i:"lift",t:"Ergonomic lift tables, tilters and turntables",v:"Econolift Ltd., 2016 to 2019",p:"Pneumatic and hydraulic material-handling equipment in sheet metal and heavy tubing. Lean design changes cut production cost by 12%.",c:"Hydraulics · Pneumatics · VISUAL ERP · Prototype testing · Lean"},
- {i:"fea",t:"Structural validation with FEA and tolerance analysis",v:"Across roles",p:"Stress and deformation studies on frames, enclosures and welded assemblies, with tolerance stack-ups and prototype checks before release.",c:"Ansys · FEA · GD&amp;T (ASME Y14.5) · AWS D1.1"}
+ {i:"sw",t:"Medium and high voltage switchgear enclosures",a:"Sheet metal enclosures, busbar systems and sub-assemblies for 4.16–46 kV switchgear, tuned for thermal and structural performance.",v:"S&amp;C Electric Company",y:"2020 to present"},
+ {i:"gen",t:"Diesel generator enclosures, 75 kW to 2.75 MW",a:"Acoustic and thermal enclosures, generator skids, exhaust and fuel routing, HVAC integration and battery enclosures.",v:"AVL Manufacturing",y:"2020"},
+ {i:"lift",t:"Ergonomic lift tables, tilters and turntables",a:"Pneumatic and hydraulic material-handling equipment; lean design changes cut production cost by 12%.",v:"Econolift Ltd.",y:"2016 to 2019"},
+ {i:"fea",t:"Structural validation with FEA and tolerance analysis",a:"Stress and deformation studies on frames, enclosures and welded assemblies, with tolerance stack-ups and prototype checks.",v:"Ansys, ASME Y14.5, AWS D1.1",y:"across roles"}
 ];
 const sk=[
  ["Product development","Concept development, detailed design, design reviews, validation, production release, ECO/ECN control"],
  ["Materials and manufacturing","Sheet metal, structural tubing, weldments, coatings, plating, joining, DFM, CNC, laser cutting"],
- ["Engineering validation","FEA, stress and deformation analysis, thermal and structural performance, tolerance stack-ups, prototype testing, dimensional checks"],
+ ["Engineering validation","FEA, stress and deformation analysis, thermal and structural performance, tolerance stack-ups, prototype testing"],
  ["CAD","Autodesk Inventor, SolidWorks, AutoCAD, Solid Edge, MicroStation"],
  ["Standards","ASME Y14.5 (GD&amp;T), AWS D1.1, ECNs and PDM"],
  ["Tools","VISUAL ERP, Power BI, Python, MATLAB, Ansys, Microsoft Project, Orange, PubNub, Node-RED, Grafana, InfluxDB"],
  ["Ways of working","Agile collaboration, vendor coordination, mentorship"]
 ];
-document.getElementById('jobs').innerHTML=jobs.map(j=>`<div class="job"><b class="t">${j.t}</b>, <span class="o">${j.o}</span> <span class="d">${j.d}</span><ul>${j.b.map(x=>`<li>${x}</li>`).join('')}</ul></div>`).join('');
-document.getElementById('works').innerHTML=works.map(w=>`<div class="work"><div class="im">${ico[w.i]}</div><div><b>${w.t}</b><p><em class="v">${w.v}</em></p><p>${w.p}</p><div class="tags">${w.c}</div></div></div>`).join('');
-document.getElementById('sk').innerHTML=sk.map(s=>`<tr><th>${s[0]}</th><td>${s[1]}</td></tr>`).join('');
+document.getElementById('jobs').innerHTML=jobs.map(j=>`<li><strong>${j.t}</strong>, <em>${j.o}</em>, ${j.d}.<ul>${j.b.map(x=>`<li>${x}</li>`).join('')}</ul></li>`).join('');
+document.getElementById('works').innerHTML=works.map(w=>`<div class="pt"><div class="im">${ico[w.i]}</div><p><a href="#work"><strong>"${w.t}"</strong></a>,<br>${w.a}<br><i><strong>${w.v}</strong>, ${w.y}.</i></p></div>`).join('');
+document.getElementById('sk').innerHTML=sk.map(s=>`<tr><th>${s[0]}:</th><td>${s[1]}</td></tr>`).join('');
 document.getElementById('yr').textContent=new Date().getFullYear();
 }
 </script>
