@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Projects | Daniel Ebere</title>
+<meta name="description" content="Machine learning and computer vision projects by Daniel Ebere: heat shield defect detection with YOLOv8s, fruit ripeness classification and course notebooks.">
+<style>
+/* VOICE plain and confident, a hand-built engineer's homepage
+   IDEA the repository list as a lab notebook: each project an entry with its date, its code and its measured result
+   PICTURE a true-time-scale band from 2024 to 2026 with each repo drawn as a span; the heat-shield recall staircase below
+   COLOUR navy #141622 ground, gold #ccab6b ink, blue #88a5d1 links, coral #d0705e for the result that matters
+   TYPE Arial throughout, matching danecono2016.github.io
+   LAYOUT title and figures across the top, timeline full width beneath; on a phone everything stacks in that order */
+:root{color-scheme:dark;--bg:#141622;--ink:#ccab6b;--soft:#a89371;--link:#88a5d1;--hot:#d0705e;--panel:#1b1f2f;--line:#2c3249;--rule:#808080}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:16px}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Arial,Helvetica,sans-serif;overflow-x:clip}
+.wrap{max-width:1080px;margin:0 auto;padding:28px max(4vw,16px) 48px}
+a:link,a:visited{color:var(--link)}
+a:hover{color:var(--hot)}
+a:focus-visible,button:focus-visible{outline:2px solid var(--link);outline-offset:2px}
+hr{border:0;border-top:1px solid var(--rule);margin:28px 0}
+h1{font-size:clamp(32px,5vw,44px);line-height:1.05;letter-spacing:-.02em;margin:0 0 10px;text-wrap:balance}
+h2{font-size:24px;line-height:1.2;margin:0 0 6px}
+h3{font-size:18px;margin:22px 0 8px}
+p{margin:0 0 12px;max-width:70ch}
+.top{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:32px;align-items:end}
+.lede{color:var(--soft);margin:0}
+.nums{display:grid;grid-template-columns:repeat(auto-fit,minmax(7.5em,1fr));gap:10px}
+.num{background:var(--panel);border:1px solid var(--line);padding:10px 12px}
+.num b{display:block;font-size:28px;line-height:1.1;color:var(--ink);white-space:nowrap}
+.num span{font-size:13px;color:var(--soft)}
+.tl{margin-top:26px;background:var(--panel);border:1px solid var(--line);padding:14px 14px 6px}
+.tl .cap{font-size:14px;color:var(--soft);margin:0 0 4px}
+.fig{position:relative;min-height:230px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+svg text{font:13px Arial,Helvetica,sans-serif;fill:var(--ink);paint-order:stroke;stroke:var(--panel);stroke-width:4px}
+.nav{display:flex;flex-wrap:wrap;gap:6px 14px;font-weight:bold;margin:18px 0 0}
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 18px}
+.filters button{font:inherit;font-size:15px;min-height:44px;padding:0 16px;background:transparent;color:var(--link);border:1px solid var(--line);cursor:pointer}
+.filters button:hover{border-color:var(--link)}
+.filters button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:bold}
+.repo{display:grid;grid-template-columns:150px minmax(0,1fr);gap:24px;padding:22px 0;border-top:1px solid var(--line)}
+.repo[hidden]{display:none}
+.repo .when{font-size:14px;color:var(--soft)}
+.repo .when b{display:block;font-size:20px;color:var(--ink);white-space:nowrap}
+.repo h2 a{text-decoration:none}
+.repo h2 a:hover{text-decoration:underline}
+.meta{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;color:var(--soft);margin:0 0 12px}
+.meta i{font-style:normal;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.dot{width:10px;height:10px;border-radius:50%;display:inline-block}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 0;padding:0;list-style:none}
+.tags li{font-size:13px;border:1px solid var(--line);padding:2px 8px;color:var(--soft)}
+.feat{background:var(--panel);border:1px solid var(--line);padding:18px;margin-top:14px}
+.two{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:24px;align-items:start}
+.hot{color:var(--hot);font-weight:bold}
+.bars{display:grid;gap:8px;margin-top:6px}
+.bar{display:grid;grid-template-columns:5.5em minmax(0,1fr) 3.2em;gap:10px;align-items:center;font-size:14px}
+.bar .tr{height:18px;background:#232842}
+.bar .fl{height:100%;background:var(--link)}
+.bar.best .fl{background:var(--hot)}
+.bar.best{font-weight:bold}
+.bar em{font-style:normal;text-align:right;font-variant-numeric:tabular-nums}
+.files{border-collapse:collapse;width:100%;font-size:14px}
+.files td{border-top:1px solid var(--line);padding:6px 10px 6px 0;vertical-align:top}
+.files td:first-child{white-space:nowrap;color:var(--link);font-family:Consolas,Menlo,monospace;font-size:13px}
+.note{font-size:13px;color:var(--soft)}
+footer{margin-top:28px;font-size:14px;color:var(--soft)}
+.btt{text-align:right;font-size:14px;margin:6px 0 0}
+@media(max-width:760px){.top,.two{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.repo{grid-template-columns:minmax(0,1fr);gap:6px}.repo .when b{display:inline;margin-right:8px}.files td:first-child{white-space:normal;overflow-wrap:anywhere}}
+</style>
+</head>
+<body>
+<div class="wrap" id="top">
+  <div class="top">
+    <div>
+      <h1>Daniel Ebere on GitHub</h1>
+      <p class="lede">Computer vision and machine learning work, from first course notebooks in 2024 to an industrial defect inspection system in 2026. Mechanical Design Engineer, M.Eng. candidate in Systems and Technology at McMaster University.</p>
+    </div>
+    <div class="nums" id="nums"></div>
+  </div>
+
+  <div class="tl">
+    <p class="cap">Each repository on a true time scale, from first commit to last push. Bar height shows repository size.</p>
+    <div class="fig"><svg id="tl" role="img" aria-label="Timeline of four repositories from September 2024 to December 2026"></svg></div>
+  </div>
+
+  <nav class="nav">
+    <a href="index.html">[Home]</a>
+    <a href="https://github.com/Danecono2016">[GitHub profile]</a>
+    <a href="#Heat_shield">[Heat shield inspection]</a>
+    <a href="#Fruit-Detection-">[Fruit detection]</a>
+    <a href="#assign1">[Course notebooks]</a>
+  </nav>
+
+  <hr>
+  <h2>Repositories</h2>
+  <div class="filters" id="filters" role="group" aria-label="Filter repositories"></div>
+  <div id="list"></div>
+
+  <footer>
+    <hr>
+    Repository details read from the public GitHub API on 8 December 2026. Heat shield results are from the CVIS 2026 poster, Daniel Ebere, Timothy Reinhart, Seshasai Srinivasan and Zhen Gao, McMaster University with Ascension Automation Solutions.
+    <p class="btt"><a href="#top">[Back to top]</a></p>
+  </footer>
+</div>
+
+<script>
+{
+const LANG={"Python":"#5b8fd6","Jupyter Notebook":"#d0705e","HTML":"#ccab6b"};
+const repos=[
+ {id:"Heat_shield",name:"Heat_shield",cat:"vision",lang:"Python",kb:10475,start:"2026-03-27",end:"2026-03-27",
+  sum:"Automated visual inspection of stamped automotive heat shields, built with Ascension Automation Solutions. The repository holds a ready-to-run inspection station that gives each part an OK, NG or REIMAGE verdict for the PLC and ERP, the YOLOv8s training settings, and PyTorch classifier experiments.",
+  tags:["YOLOv8s","Ultralytics","CLAHE + tiling","OpenCV","PyTorch","DINOv2","PLC / ERP output"],feat:true},
+ {id:"Fruit-Detection-",name:"Fruit-Detection-",cat:"vision",lang:"Jupyter Notebook",kb:3105,start:"2025-01-28",end:"2025-01-28",
+  sum:"Fruit detection using convolutional neural networks. A DenseNet121 transfer-learning model trained in Google Colab sorts images into four classes: ripe apples, rotten apples, ripe tomatoes and rotten tomatoes. The notebook also lets you upload your own photos and see the predicted class and confidence. Group 13 course project, with a final report.",
+  tags:["TensorFlow / Keras","CNN","Binary cross-entropy","Kaggle dataset","Google Colab"],
+  extra:"Final run: test accuracy 0.74."},
+ {id:"assign1",name:"assign1",cat:"course",lang:"Jupyter Notebook",kb:2524,start:"2024-09-21",end:"2024-11-23",
+  sum:"Coursework notebooks from fall 2024: linear regression on honey production data, fruit quality classification, and a fresh-versus-rotten fruit classifier that tries transfer learning from InceptionV3 and Xception. This is the groundwork for the fruit detection project.",
+  tags:["Linear regression","Transfer learning","InceptionV3","Xception","7 notebooks"]},
+ {id:"danecono2016.github.io",name:"danecono2016.github.io",cat:"web",lang:"HTML",kb:135,start:"2026-12-06",end:"2026-12-06",
+  sum:"Personal homepage served by GitHub Pages: professional experience, selected engineering work, education and skills, in a hand-built HTML page.",
+  tags:["HTML / CSS","GitHub Pages"],link:"https://danecono2016.github.io"}
+];
+const CATS=[["all","All"],["vision","Computer vision"],["course","Coursework"],["web","Website"]];
+const steps=[["1A","Raw images",5.7],["1B","CLAHE + tiles",56.7],["1C","+ offline aug.",69.8],["1D","+ runtime aug.",89.0],["1E","Both aug.",90.5],["2E","+ 2nd camera",98.1]];
+const dets=[["YOLOv8n",86],["YOLOv8s",98],["YOLOv8m",85],["YOLO11n",82],["YOLO11s",92]];
+const files=[["deploy/inspect_part.py","Inspection station: image, folder or live camera in; CLAHE, 640 px tiles, YOLOv8s, merged boxes; OK, NG or REIMAGE out, logged to CSV and sent to the PLC."],
+ ["configs/yolov8s_exp2e.yaml","Training settings of the best detector (experiment 2E)."],
+ ["app/train.py","Trains ResNet, ViT, ResNet101-CBAM-FCA, sinusoidal ViT or a ResNet-ViT hybrid, with CLI options for dataset, epochs and batch size."],
+ ["app/trainer.py","Epoch loop and checkpoint saving."],["app/data.py","Datasets, normalisation and training augmentation (flips, resized crops)."],
+ ["app/ensemble.py","Weighted ensemble of the ResNet and ViT checkpoints (1.2 : 0.9) for a pass/fail verdict on one image."],
+ ["app/realtime.py","The same ensemble running live on a USB camera feed."],["app/predict.py","Single-model prediction from a checkpoint."]];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const d=s=>{const[a,b,c]=s.split("-").map(Number);return new Date(a,b-1,c)};
+const fmt=s=>d(s).toLocaleDateString("en-CA",{month:"short",year:"numeric"});
+const totalKB=repos.reduce((a,r)=>a+r.kb,0);
+
+document.getElementById("nums").innerHTML=[
+ [repos.length,"public repositories"],
+ [(totalKB/1024).toFixed(1)+" MB","of code, notebooks and reports"],
+ ["98.1%","defect recall, heat shield detector"]
+].map(([v,l],i)=>`<div class="num"><b${i==2?' class="hot"':''}>${esc(v)}</b><span>${esc(l)}</span></div>`).join("");
+
+const feat=()=>`<div class="feat">
+ <div class="two">
+  <div>
+   <h3 style="margin-top:0">Data preparation lifted recall from 5.7% to 98.1%</h3>
+   <p class="note">YOLOv8s macro recall at each training step on the same fixed test set of 142 tiles and 89 defects.</p>
+   <div class="fig" style="min-height:260px"><svg id="steps" role="img" aria-label="Recall staircase across six training experiments"></svg></div>
+  </div>
+  <div>
+   <h3 style="margin-top:0">The small model beat larger and newer ones</h3>
+   <p class="note">Macro recall (%) of five detectors trained on experiment 2E.</p>
+   <div class="bars">${dets.map(([n,v])=>`<div class="bar${v==98?" best":""}"><span>${n}</span><div class="tr"><div class="fl" style="width:${v}%"></div></div><em>${v}%</em></div>`).join("")}</div>
+   <p style="margin-top:14px">YOLOv8s found <span class="hot">87 of 89</span> test defects at 120 frames per second, across seven classes (edge, split, dent, scratch, unhemming, cut off, hole) in 837 images from two camera views. In deployment each part gets an OK, NG or REIMAGE verdict that goes to the PLC and is logged in the ERP system.</p>
+  </div>
+ </div>
+ <h3>What is in the code</h3>
+ <table class="files"><tbody>${files.map(([f,t])=>`<tr><td>${esc(f)}</td><td>${esc(t)}</td></tr>`).join("")}</tbody></table>
+ <p class="note" style="margin-top:10px">The README explains the problem, data, method, full results and how to deploy the station on a production line.</p>
+</div>`;
+
+document.getElementById("list").innerHTML=repos.map(r=>{
+ const span=r.start==r.end?fmt(r.start):fmt(r.start)+" to "+fmt(r.end);
+ const url="https://github.com/Danecono2016/"+encodeURIComponent(r.name);
+ return `<article class="repo" id="${esc(r.id)}" data-cat="${r.cat}">
+  <div class="when"><b>${esc(d(r.end).getFullYear())}</b>${esc(span)}</div>
+  <div>
+   <h2><a href="${url}">${esc(r.name)}</a></h2>
+   <div class="meta"><i><span class="dot" style="background:${LANG[r.lang]}"></span>${esc(r.lang)}</i><i>${r.kb>=1024?(r.kb/1024).toFixed(1)+" MB":r.kb+" KB"}</i>${r.link?`<i><a href="${esc(r.link)}">Live site</a></i>`:""}<i><a href="${url}">Source</a></i></div>
+   <p>${esc(r.sum)}</p>${r.extra?`<p>${esc(r.extra)}</p>`:""}
+   <ul class="tags">${r.tags.map(t=>`<li>${esc(t)}</li>`).join("")}</ul>
+   ${r.feat?feat():""}
+  </div></article>`}).join("");
+
+const fb=document.getElementById("filters");
+let cur="all";
+try{cur=localStorage.getItem("gh-filter")||"all"}catch(e){}
+const applyF=()=>{
+ fb.innerHTML=CATS.map(([k,l])=>{const n=k=="all"?repos.length:repos.filter(r=>r.cat==k).length;return `<button type="button" id="f-${k}" data-k="${k}" aria-pressed="${k==cur}">${l} (${n})</button>`}).join("");
+ for(const a of document.querySelectorAll(".repo"))a.hidden=!(cur=="all"||a.dataset.cat==cur);
+};
+fb.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;cur=b.dataset.k;try{localStorage.setItem("gh-filter",cur)}catch(e){}applyF();drawSteps()});
+applyF();
+
+const tl=document.getElementById("tl");
+const drawTl=()=>{
+ const W=tl.clientWidth,H=tl.clientHeight,L=10,R=10,T=14,B=30;
+ const t0=+new Date(2024,7,1),t1=+new Date(2027,0,1);
+ const x=t=>L+(t-t0)/(t1-t0)*(W-L-R);
+ const base=H-B,maxH=base-T-40;
+ let s=`<line x1="${L}" x2="${W-R}" y1="${base}" y2="${base}" stroke="#808080"/>`;
+ for(let y=2024;y<=2026;y++)for(let m=0;m<12;m+=W<520?6:3){const t=+new Date(y,m,1);if(t<t0)continue;const X=x(t);
+  s+=`<line x1="${X}" x2="${X}" y1="${base}" y2="${base+(m?4:8)}" stroke="#808080"/>`;
+  if(!m)s+=`<text x="${X+4}" y="${base+22}">${y}</text>`;}
+ const sorted=[...repos].sort((a,b)=>d(a.start)-d(b.start));
+ sorted.forEach((r,i)=>{
+  const a=x(+d(r.start)),b=Math.max(x(+d(r.end)),a+8),h=Math.max(10,Math.sqrt(r.kb/10475)*maxH);
+  const lbl=W<520?r.name.replace(".github.io","").replace(/-$/,"").slice(0,12):r.name;
+  const anchor=a>W*0.75?"end":"start",tx=anchor=="end"?b:a;
+  s+=`<a href="#${esc(r.id)}"><rect x="${a}" y="${base-h}" width="${b-a}" height="${h}" fill="${LANG[r.lang]}" opacity=".9"><title>${esc(r.name)}</title></rect>
+   <text x="${tx}" y="${base-h-8}" text-anchor="${anchor}">${esc(lbl)}</text></a>`;
+ });
+ tl.innerHTML=s;
+};
+const ro1=new ResizeObserver(drawTl);ro1.observe(tl);
+
+const drawSteps=()=>{
+ const sv=document.getElementById("steps");if(!sv||!sv.clientWidth)return;
+ const W=sv.clientWidth,H=sv.clientHeight,L=34,R=8,T=24,B=W<520?28:44;
+ const cw=(W-L-R)/steps.length,y=v=>T+(1-v/100)*(H-T-B);
+ let s=[0,50,100].map(v=>`<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="#2c3249"/><text x="${L-6}" y="${y(v)+4}" text-anchor="end">${v}</text>`).join("");
+ let p=`M${L},${y(0)}`;steps.forEach(([,,v],i)=>{p+=` L${L+i*cw},${y(v)} L${L+(i+1)*cw},${y(v)}`});p+=` L${W-R},${y(0)}Z`;
+ s+=`<path d="${p}" fill="#88a5d1" opacity=".35"/>`;
+ steps.forEach(([k,n,v],i)=>{const last=i==steps.length-1,X=L+i*cw;
+  s+=`<line x1="${X}" x2="${X+cw}" y1="${y(v)}" y2="${y(v)}" stroke="${last?"#d0705e":"#88a5d1"}" stroke-width="3"/>`;
+  s+=`<text x="${X+cw/2}" y="${y(v)-7}" text-anchor="middle" ${last?'style="fill:#d0705e;font-weight:bold"':""}>${v}</text>`;
+  s+=`<text x="${X+cw/2}" y="${H-B+16}" text-anchor="middle">${k}</text>`;
+  if(W>=520)s+=`<text x="${X+cw/2}" y="${H-B+32}" text-anchor="middle" style="fill:#a89371">${esc(n)}</text>`;});
+ sv.innerHTML=s;
+};
+const sv0=document.getElementById("steps");
+if(sv0){const ro2=new ResizeObserver(drawSteps);ro2.observe(sv0)}
+}
+</script>
+</body>
+</html>
