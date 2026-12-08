@@ -123,7 +123,7 @@ const LANG={"Python":"#5b8fd6","Jupyter Notebook":"#d0705e","HTML":"#ccab6b"};
 const repos=[
  {id:"Heat_shield",name:"Heat_shield",cat:"vision",lang:"Python",kb:10475,start:"2026-03-27",end:"2026-03-27",
   sum:"Automated visual inspection of stamped automotive heat shields, built with Ascension Automation Solutions. The repository holds a ready-to-run inspection station that gives each part an OK, NG or REIMAGE verdict for the PLC and ERP, the YOLOv8s training settings, and PyTorch classifier experiments.",
-  tags:["YOLOv8s","Ultralytics","CLAHE + tiling","OpenCV","PyTorch","DINOv2","PLC / ERP output"],feat:true},
+  page:"heat-shield/",tags:["YOLOv8s","Ultralytics","CLAHE + tiling","OpenCV","PyTorch","DINOv2","PLC / ERP output"],feat:true},
  {id:"Fruit-Detection-",name:"Fruit-Detection-",cat:"vision",lang:"Jupyter Notebook",kb:3105,start:"2025-01-28",end:"2025-01-28",
   sum:"Fruit detection using convolutional neural networks. A DenseNet121 transfer-learning model trained in Google Colab sorts images into four classes: ripe apples, rotten apples, ripe tomatoes and rotten tomatoes. The notebook also lets you upload your own photos and see the predicted class and confidence. Group 13 course project, with a final report.",
   tags:["TensorFlow / Keras","CNN","Binary cross-entropy","Kaggle dataset","Google Colab"],
@@ -186,7 +186,7 @@ document.getElementById("list").innerHTML=repos.map(r=>{
   <div class="when"><b>${esc(d(r.end).getFullYear())}</b>${esc(span)}</div>
   <div>
    <h2><a href="${url}">${esc(r.name)}</a></h2>
-   <div class="meta"><i><span class="dot" style="background:${LANG[r.lang]}"></span>${esc(r.lang)}</i><i>${r.kb>=1024?(r.kb/1024).toFixed(1)+" MB":r.kb+" KB"}</i>${r.link?`<i><a href="${esc(r.link)}">Live site</a></i>`:""}<i><a href="${url}">Source</a></i></div>
+   <div class="meta"><i><span class="dot" style="background:${LANG[r.lang]}"></span>${esc(r.lang)}</i><i>${r.kb>=1024?(r.kb/1024).toFixed(1)+" MB":r.kb+" KB"}</i>${r.link?`<i><a href="${esc(r.link)}">Live site</a></i>`:""}${r.page?`<i><a href="${esc(r.page)}"><b>Project page</b></a></i>`:""}<i><a href="${url}">Source</a></i></div>
    <p>${esc(r.sum)}</p>${r.extra?`<p>${esc(r.extra)}</p>`:""}
    <ul class="tags">${r.tags.map(t=>`<li>${esc(t)}</li>`).join("")}</ul>
    ${r.feat?feat():""}

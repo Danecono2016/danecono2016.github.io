@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Heat Shield Defect Detection</title>
+<meta name="description" content="Benchmarking Object Detectors and Classifiers on Defects in Automotive Heat Shields. YOLOv8s finds 87 of 89 test defects at 120 frames per second; data preparation and a second camera view mattered more than model size.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE academic project page, after the Nerfies / HIL template the author chose
+   IDEA a conference project page: centred title, authors, link buttons, teaser, abstract, method, results, citation
+   PICTURE teaser strip of real detections; recall staircase; detector bars; detection gallery
+   COLOUR white ground, near-black ink, grey rules, dark rounded buttons, one coral accent for the model's boxes and best result
+   TYPE Google Sans where installed, Noto Sans otherwise
+   LAYOUT 960px centred column; phones stack every grid to one or two columns */
+:root{color-scheme:light;--ink:#363636;--head:#222;--soft:#6b6b6b;--rule:#d6dbdf;--light:#f5f5f5;--btn:#363636;--hot:#d0705e;--blue:#4a6fa5}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:#fff;color:var(--ink);font:16px/1.6 "Noto Sans",Arial,sans-serif;overflow-x:clip}
+a{color:#3273dc}
+a:hover{color:#363636}
+a:focus-visible,button:focus-visible{outline:2px solid #3273dc;outline-offset:2px}
+.wrap{max-width:960px;margin:0 auto;padding:0 max(4vw,16px)}
+.hero{padding:56px 0 28px;text-align:center}
+h1{font-family:"Google Sans","Noto Sans",sans-serif;font-size:clamp(30px,4.4vw,44px);line-height:1.15;color:var(--head);font-weight:600;margin:0 0 14px;text-wrap:balance}
+.venue{font-size:20px;color:var(--soft);margin:0 0 16px}
+.authors{font-size:19px;margin:0 0 4px}
+.authors span{display:inline-block;margin:0 10px}
+.affil{font-size:16px;color:var(--soft)}
+.affil span{display:inline-block;margin:0 10px}
+.links{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin:22px 0 0}
+.btn{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 20px;border-radius:999px;background:var(--btn);color:#fff!important;text-decoration:none;font-size:16px}
+.btn:hover{background:#111}
+.btn svg{width:18px;height:18px;fill:currentColor}
+.hr{height:1px;background:var(--rule);margin:44px 0}
+section{scroll-margin-top:16px}
+h2{font-family:"Google Sans","Noto Sans",sans-serif;font-size:28px;color:var(--head);text-align:center;margin:0 0 18px;font-weight:600}
+h3{font-size:19px;color:var(--head);margin:28px 0 10px}
+p{margin:0 0 14px}
+.just{text-align:justify;hyphens:auto}
+.teaser{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.teaser img,.gal img{display:block;width:100%;height:auto;aspect-ratio:1;border-radius:4px;background:#111}
+.cap{font-size:15px;color:var(--soft);margin:10px 0 0;text-align:center}
+.cap b{color:var(--ink)}
+.light{background:var(--light);padding:28px 0;margin-top:28px}
+.flow{display:flex;flex-wrap:wrap;align-items:stretch;justify-content:center;gap:0}
+.flow div{flex:1 1 110px;background:#fff;border:1px solid var(--rule);border-radius:6px;padding:10px 8px;text-align:center;font-size:14px;line-height:1.35;position:relative;margin:6px 14px 6px 0}
+.flow div:not(:last-child)::after{content:"";position:absolute;right:-13px;top:50%;border:6px solid transparent;border-left:7px solid #999;transform:translateY(-50%)}
+.flow b{display:block;font-size:15px;color:var(--head)}
+.flow .end{border-color:var(--hot)}
+.facts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:18px 0 0}
+.facts div{text-align:center;padding:12px 6px;border:1px solid var(--rule);border-radius:6px}
+.facts b{display:block;font-size:26px;color:var(--head);line-height:1.15;white-space:nowrap}
+.facts span{font-size:14px;color:var(--soft)}
+.two{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:28px;align-items:start}
+.fig{position:relative;min-height:280px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+svg text{font:13px "Noto Sans",Arial,sans-serif;fill:var(--ink);paint-order:stroke;stroke:#fff;stroke-width:4px}
+.bars{display:grid;gap:9px}
+.bar{display:grid;grid-template-columns:5.6em minmax(0,1fr) 3.2em;gap:10px;align-items:center;font-size:15px}
+.bar .tr{height:20px;background:#eceff2;border-radius:3px;overflow:hidden}
+.bar .fl{height:100%;background:#9aa9bd}
+.bar.best .fl{background:var(--hot)}
+.bar.best{font-weight:700}
+.bar em{font-style:normal;text-align:right;font-variant-numeric:tabular-nums}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{padding:7px 10px;border-bottom:1px solid var(--rule);text-align:left}
+th{color:var(--head);font-weight:600;border-bottom:2px solid #bbb}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+tr.best td{font-weight:700}
+.gal{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.gal figure{margin:0}
+.gal figcaption{display:flex;justify-content:space-between;font-size:14px;padding:5px 2px 0}
+.gal figcaption em{font-style:normal;font-weight:700;color:var(--hot)}
+.gal .ok em{color:#3c8c3c}
+.key{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 20px;font-size:14px;color:var(--soft);margin:12px 0 0}
+.key i{display:inline-block;width:16px;height:11px;border:2px solid;margin-right:6px;vertical-align:-1px}
+.verdicts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:6px 0 16px}
+.verdicts div{border:1px solid var(--rule);border-top:4px solid;border-radius:6px;padding:12px}
+.verdicts b{font-size:20px;display:block}
+.verdicts span{font-size:15px;color:var(--soft)}
+pre{background:var(--light);border-radius:6px;padding:14px 16px;overflow-x:auto;font:14px/1.5 Consolas,Menlo,monospace;margin:0 0 14px}
+.copy{float:right;font:inherit;font-size:14px;min-height:36px;padding:0 14px;border-radius:999px;border:1px solid #bbb;background:#fff;cursor:pointer;margin:0 0 8px 8px}
+footer{text-align:center;font-size:14px;color:var(--soft);padding:36px 0 48px;background:var(--light);margin-top:44px}
+@media(max-width:760px){.two{grid-template-columns:minmax(0,1fr)}.teaser,.gal{grid-template-columns:repeat(2,minmax(0,1fr))}.facts{grid-template-columns:repeat(2,minmax(0,1fr))}.verdicts{grid-template-columns:minmax(0,1fr)}.flow div{flex-basis:40%}.flow div::after{display:none}}
+@media(max-width:600px){.just{text-align:left}.flow{gap:8px}.flow div{margin:0}table{font-size:13px}th,td{padding:6px 5px}.authors{font-size:17px}}
+</style>
+</head>
+<body>
+
+<header class="hero">
+ <div class="wrap">
+  <h1>Benchmarking Object Detectors and Classifiers on Defects in Automotive Heat Shields</h1>
+  <p class="venue">CVIS 2026 · Conference on Vision and Intelligent Systems</p>
+  <p class="authors">
+   <span><a href="../index.html">Daniel Ebere</a><sup>1</sup></span>
+   <span>Timothy Reinhart<sup>1,2</sup></span>
+   <span>Seshasai Srinivasan<sup>1</sup></span>
+   <span>Zhen Gao<sup>1</sup></span>
+  </p>
+  <p class="affil">
+   <span><sup>1</sup>W Booth School of Engineering Practice and Technology, McMaster University</span>
+   <span><sup>2</sup>Ascension Automation Solutions Ltd.</span>
+  </p>
+  <nav class="links">
+   <a class="btn" href="https://github.com/Danecono2016/Heat_shield"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0a8 8 0 0 0-2.53 15.59c.4.07.55-.17.55-.38v-1.33c-2.23.48-2.7-1.07-2.7-1.07-.36-.92-.89-1.17-.89-1.17-.73-.5.06-.49.06-.49.8.06 1.23.83 1.23.83.72 1.22 1.87.87 2.33.67.07-.52.28-.87.5-1.07-1.78-.2-3.65-.89-3.65-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.6 7.6 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.28.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48v2.2c0 .21.15.46.55.38A8 8 0 0 0 8 0z"/></svg>Code</a>
+   <a class="btn" href="#results"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1 14h14v1H1zM2 9h2.5v4H2zm4-4h2.5v8H6zm4-3h2.5v11H10z"/></svg>Results</a>
+   <a class="btn" href="#deployment"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1a7 7 0 1 0 0 14A7 7 0 0 0 8 1zm-1 10.4L3.6 8l1.1-1.1L7 9.2l4.3-4.3 1.1 1.1z"/></svg>Deployment</a>
+   <a class="btn" href="#bibtex"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 1h7l3 3v11H3zm6 1v3h3M5 8h6v1H5zm0 2h6v1H5zm0 2h4v1H5z"/></svg>BibTeX</a>
+  </nav>
+ </div>
+</header>
+
+<div class="wrap">
+ <div class="teaser" id="teaser"></div>
+ <p class="cap"><b>YOLOv8s on held-out test tiles.</b> Coral boxes are the model's detections with confidence; green boxes are human annotations. The detector found 87 of 89 test defects at 120 frames per second.</p>
+</div>
+
+<div class="light">
+ <div class="wrap">
+  <h2>Abstract</h2>
+  <p class="just">Stamped automotive heat shields have curved, reflective surfaces and uneven lighting that hide small defects, so manual inspection is subjective and tiring and defects are missed. Automating it is hard because defect images are scarce, imbalanced across classes and change with the camera set-up. We ask whether data preparation or model choice matters more. On 837 images of 49 shields with 530 labelled defects in seven classes, we measure how contrast enhancement (CLAHE), tiling, offline and runtime augmentation and a second camera view change YOLOv8s recall, compare five YOLO detectors on the same data, and benchmark two crop classifiers (DINOv2-S and ResNet50-CBAM-FCANet) per defect class. Data preparation raised macro recall from 5.7% to 98.1%, more than any change of detector: the small YOLOv8s beat larger and newer models, finding 87 of 89 test defects with 94.7% macro precision at 120 frames per second. The system is deployed on a production cell, where each part receives an OK, NG or REIMAGE verdict that is sent to the PLC and logged in the ERP system.</p>
+  <div class="facts">
+   <div><b>98.1%</b><span>macro recall</span></div>
+   <div><b>94.7%</b><span>macro precision</span></div>
+   <div><b>97.8%</b><span>mAP50</span></div>
+   <div><b>120 fps</b><span>inference speed</span></div>
+  </div>
+ </div>
+</div>
+
+<div class="wrap">
+ <section id="method">
+  <div class="hr"></div>
+  <h2>Method</h2>
+  <div class="flow">
+   <div><b>Capture</b>FLIR Blackfly S, 1936 × 1464, two camera views</div>
+   <div><b>Grayscale + CLAHE</b>clip 2.0, 8 × 8 grid</div>
+   <div><b>Tiling</b>640 × 640, stride 512</div>
+   <div><b>Augmentation</b>4 offline copies + runtime mosaic</div>
+   <div><b>YOLOv8s</b>COCO-pretrained, 200 epochs</div>
+   <div class="end"><b>Verdict</b>OK · NG · REIMAGE</div>
+  </div>
+  <p class="cap">Detection branch. Images are split 75 : 15 : 10 by physical shield <i>before</i> tiling, so no part appears in both training and test. The test set is fixed at 142 tiles holding 89 defects.</p>
+  <h3>Dataset</h3>
+  <p>49 heat shields (41 defective, 8 defect-free) from an industrial partner, imaged from an oblique primary view (439 images) and an overhead secondary view (398 images). Seven defect classes: edge defect (91 instances), split (129), dent (38), scratch (53), unhemming (66), cut off (77) and hole defect (76). Detectors are scored at confidence 0.25 and IoU ≥ 0.50, with macro-F2 to weight recall above precision, since a missed defect costs more than a second look at a good part.</p>
+  <h3>Classification branch</h3>
+  <p>To test whether the defect type can be named from a crop, 422 ground-truth defect crops (336 × 336) were classified by DINOv2-S and by ResNet50 with CBAM and FcaNet attention, using 4-fold cross-validation.</p>
+ </section>
+
+ <section id="results">
+  <div class="hr"></div>
+  <h2>Results</h2>
+  <div class="two">
+   <div>
+    <h3 style="margin-top:0">Data preparation lifted recall from 5.7% to 98.1%</h3>
+    <div class="fig"><svg id="steps" role="img" aria-label="YOLOv8s macro recall across six training experiments"></svg></div>
+   </div>
+   <div>
+    <h3 style="margin-top:0">The small model beat larger and newer ones</h3>
+    <p class="cap" style="text-align:left;margin:0 0 10px">Macro recall of five detectors trained on experiment 2E.</p>
+    <div class="bars" id="dets"></div>
+   </div>
+  </div>
+
+  <h3>Training experiments (YOLOv8s)</h3>
+  <div class="scroll"><table>
+   <thead><tr><th>Exp.</th><th>Training procedure</th><th class="n">Train tiles</th><th class="n">Defects</th><th class="n">Macro recall</th></tr></thead>
+   <tbody id="exps"></tbody>
+  </table></div>
+
+  <h3>Detections on the test set</h3>
+  <p>One example per defect class, each on a tile where every box the model drew is correct, and a defect-free tile the model correctly left alone.</p>
+  <div class="gal" id="gal"></div>
+  <p class="key"><span><i style="border-color:#d0705e"></i>Model detection with confidence</span><span><i style="border-color:#78c878"></i>Human annotation</span></p>
+
+  <h3>Crop classifiers</h3>
+  <p>DINOv2-S reached <b>88.9% ± 4.5%</b> macro accuracy and 86.2% ± 5.4% macro recall, against 87.2% ± 4.3% and 83.6% ± 6.0% for ResNet50-CBAM-FCANet. Dents were hardest for both, because they look like normal surface deformation. The classifiers work on ground-truth boxes, so they are not directly comparable to the detector.</p>
+ </section>
+
+ <section id="deployment">
+  <div class="hr"></div>
+  <h2>Deployment</h2>
+  <p>The detector runs on the production cell. Every part gets one verdict, which is sent to the line PLC and logged in the ERP system.</p>
+  <div class="verdicts">
+   <div style="border-top-color:#3c8c3c"><b>OK</b><span>No defect at or above the threshold. The part passes.</span></div>
+   <div style="border-top-color:var(--hot)"><b>NG</b><span>At least one defect found. The part is rejected.</span></div>
+   <div style="border-top-color:#d9a400"><b>REIMAGE</b><span>The image is too dark, too bright or blurred to judge. Capture again.</span></div>
+  </div>
+  <h3>Choosing the operating threshold</h3>
+  <p>Lowering the confidence threshold trades false rejects for misses. At 0.10 the deployed detector reached 98.9% box recall and 91.7% precision.</p>
+  <div class="scroll"><table>
+   <thead><tr><th class="n">Confidence</th><th class="n">Defective tiles passed (α)</th><th class="n">Good tiles rejected (β)</th></tr></thead>
+   <tbody>
+    <tr><td class="n">0.25</td><td class="n">1 of 86 (1.2%)</td><td class="n">1 of 56 (1.8%)</td></tr>
+    <tr class="best"><td class="n">0.02</td><td class="n">1 of 86 (1.2%)</td><td class="n">3 of 56 (5.4%)</td></tr>
+    <tr><td class="n">0.001</td><td class="n">1 of 86 (1.2%)</td><td class="n">30 of 56 (53.6%)</td></tr>
+   </tbody>
+  </table></div>
+  <h3>Run the inspection station</h3>
+  <pre><code>git clone https://github.com/Danecono2016/Heat_shield.git
+cd Heat_shield
+pip install -r requirements.txt
+python deploy/inspect_part.py --weights models/best.pt --source 0 --show</code></pre>
+  <p>Full instructions, including the PLC link and the CSV log for the ERP, are in the <a href="https://github.com/Danecono2016/Heat_shield#deploy-the-inspection-station">repository README</a>.</p>
+ </section>
+
+ <section id="future">
+  <div class="hr"></div>
+  <h2>Future Directions</h2>
+  <ul>
+   <li>Generate synthetic dent and scratch images to balance the rare classes.</li>
+   <li>Retrain on false rejects confirmed by operators.</li>
+   <li>Train on defect-free parts so new, unseen defect types can be flagged.</li>
+  </ul>
+ </section>
+
+ <section id="bibtex">
+  <div class="hr"></div>
+  <h2>BibTeX</h2>
+  <button class="copy" type="button" id="copy">Copy</button>
+  <pre><code id="bib">@inproceedings{ebere2026heatshield,
+  title     = {Benchmarking Object Detectors and Classifiers on Defects in Automotive Heat Shields},
+  author    = {Ebere, Daniel and Reinhart, Timothy and Srinivasan, Seshasai and Gao, Zhen},
+  booktitle = {Conference on Vision and Intelligent Systems (CVIS)},
+  year      = {2026}
+}</code></pre>
+ </section>
+
+ <section id="ack">
+  <div class="hr"></div>
+  <h2>Acknowledgements</h2>
+  <p style="text-align:center">We thank Maureen Sahar (Ascension Automation Solutions) for help with data collection, and Salman Bawa and Richard Allen for coordinating the project at McMaster University.</p>
+ </section>
+</div>
+
+<footer>
+ <div class="wrap">
+  <p><a href="../index.html">Daniel Ebere</a> · <a href="../projects.html">All projects</a> · <a href="https://github.com/Danecono2016/Heat_shield">Code on GitHub</a></p>
+  <p style="margin:0">Page layout follows the academic project page style of <a href="https://jiashunwang.github.io/HIL/">HIL</a> and <a href="https://nerfies.github.io/">Nerfies</a>.</p>
+ </div>
+</footer>
+
+<script>
+{
+const IMG="static/detections/";
+const gal=[["edge_defect","Edge defect",0.95],["split","Split",0.89],["dent","Dent",0.95],["scratch","Scratch",0.94],["unhemming","Unhemming",0.93],["cut_off","Cut off",0.95],["hole_defect","Hole defect",0.93],["clean","No defect",null]];
+const fig=([f,n,c])=>`<figure${c===null?' class="ok"':''}><img src="${IMG+f}.webp" alt="${c===null?'Defect-free tile, no detections':'Detected '+n.toLowerCase()}" width="560" height="560" loading="lazy"><figcaption><span>${n}</span><em>${c===null?'OK':c.toFixed(2)}</em></figcaption></figure>`;
+document.getElementById("teaser").innerHTML=[0,2,3,5].map(i=>`<img src="${IMG+gal[i][0]}.webp" alt="Detected ${gal[i][1].toLowerCase()}, confidence ${gal[i][2]}" width="560" height="560">`).join("");
+document.getElementById("gal").innerHTML=gal.map(fig).join("");
+
+const dets=[["YOLOv8n",86],["YOLOv8s",98],["YOLOv8m",85],["YOLO11n",82],["YOLO11s",92]];
+document.getElementById("dets").innerHTML=dets.map(([n,v])=>`<div class="bar${v==98?" best":""}"><span>${n}</span><div class="tr"><div class="fl" style="width:${v}%"></div></div><em>${v}%</em></div>`).join("");
+
+const steps=[["1A","Raw images (baseline)",461,138,5.7],["1B","Grayscale + CLAHE + tiling",548,179,56.7],["1C","1B + offline augmentation",4670,2650,69.8],["1D","1B + runtime augmentation",548,179,89.0],["1E","Offline + runtime augmentation",4670,2650,90.5],["2E","1E + secondary camera domain",5440,3069,98.1]];
+document.getElementById("exps").innerHTML=steps.map(([k,n,t,d,r],i)=>`<tr${i==5?' class="best"':''}><td>${k}</td><td>${n}</td><td class="n">${t.toLocaleString("en-CA")}</td><td class="n">${d.toLocaleString("en-CA")}</td><td class="n">${r.toFixed(1)}%</td></tr>`).join("");
+
+const sv=document.getElementById("steps");
+const short=["Raw","CLAHE+tiles","+offline","+runtime","Both aug.","+2nd view"];
+const draw=()=>{
+ const W=sv.clientWidth,H=sv.clientHeight;if(!W)return;
+ const L=34,R=6,T=24,B=W<460?26:42,cw=(W-L-R)/steps.length,y=v=>T+(1-v/100)*(H-T-B);
+ let s=[0,25,50,75,100].map(v=>`<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="#e3e6ea"/><text x="${L-6}" y="${y(v)+4}" text-anchor="end">${v}</text>`).join("");
+ let p=`M${L},${y(0)}`;steps.forEach((st,i)=>{p+=` L${L+i*cw},${y(st[4])} L${L+(i+1)*cw},${y(st[4])}`});p+=` L${W-R},${y(0)}Z`;
+ s+=`<path d="${p}" fill="#4a6fa5" opacity=".18"/>`;
+ steps.forEach((st,i)=>{const X=L+i*cw,last=i==5,c=last?"#d0705e":"#4a6fa5";
+  s+=`<line x1="${X}" x2="${X+cw}" y1="${y(st[4])}" y2="${y(st[4])}" stroke="${c}" stroke-width="3"/>`;
+  s+=`<text x="${X+cw/2}" y="${y(st[4])-7}" text-anchor="middle" style="font-weight:${last?700:400};fill:${last?"#b4553f":"#363636"}">${st[4]}</text>`;
+  s+=`<text x="${X+cw/2}" y="${H-B+16}" text-anchor="middle" style="font-weight:600">${st[0]}</text>`;
+  if(W>=460)s+=`<text x="${X+cw/2}" y="${H-B+32}" text-anchor="middle" style="fill:#6b6b6b">${short[i]}</text>`;});
+ s+=`<text x="${L}" y="12" style="fill:#6b6b6b">Macro recall (%)</text>`;
+ sv.innerHTML=s;
+};
+const ro=new ResizeObserver(draw);ro.observe(sv);
+
+document.getElementById("copy").addEventListener("click",async e=>{
+ try{await navigator.clipboard.writeText(document.getElementById("bib").textContent);e.target.textContent="Copied"}
+ catch(err){e.target.textContent="Select and copy"}
+ setTimeout(()=>e.target.textContent="Copy",2000);
+});
+}
+</script>
+</body>
+</html>
