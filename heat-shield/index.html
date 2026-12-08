@@ -82,6 +82,16 @@ tr.best td{font-weight:700}
 .verdicts div{border:1px solid var(--rule);border-top:4px solid;border-radius:6px;padding:12px}
 .verdicts b{font-size:20px;display:block}
 .verdicts span{font-size:15px;color:var(--soft)}
+.steps{list-style:none;counter-reset:st;padding:0;margin:14px 0 0}
+.steps>li{counter-increment:st;position:relative;padding:0 0 26px 52px;border-left:2px solid var(--rule);margin-left:17px}
+.steps>li:last-child{border-left-color:transparent}
+.steps>li::before{content:counter(st);position:absolute;left:-18px;top:-2px;width:34px;height:34px;border-radius:50%;background:var(--head);color:#fff;font-weight:700;display:grid;place-items:center}
+.steps h4{font-size:18px;color:var(--head);margin:2px 0 8px}
+.only{font-size:12px;font-weight:600;color:var(--soft);border:1px solid var(--rule);border-radius:999px;padding:1px 8px;margin-left:6px;vertical-align:2px}
+.wide{margin:0}.wide img{display:block;width:100%;height:auto;border-radius:4px}
+.aug{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.aug figure{margin:0}.aug img{display:block;width:100%;height:auto;border-radius:4px}
+.aug figcaption{font-size:13px;padding:4px 2px 0}
 .cmp{position:relative;border-radius:4px;overflow:hidden;background:#111;user-select:none;touch-action:pan-y}
 .cmp img{display:block;width:100%;height:auto;aspect-ratio:1200/907}
 .cmp .after{position:absolute;inset:0;clip-path:inset(0 0 0 var(--x))}
@@ -110,7 +120,7 @@ tr.best td{font-weight:700}
 pre{background:var(--light);border-radius:6px;padding:14px 16px;overflow-x:auto;font:14px/1.5 Consolas,Menlo,monospace;margin:0 0 14px}
 .copy{float:right;font:inherit;font-size:14px;min-height:36px;padding:0 14px;border-radius:999px;border:1px solid #bbb;background:#fff;cursor:pointer;margin:0 0 8px 8px}
 footer{text-align:center;font-size:14px;color:var(--soft);padding:36px 0 48px;background:var(--light);margin-top:44px}
-@media(max-width:760px){.two{grid-template-columns:minmax(0,1fr)}.teaser,.gal{grid-template-columns:repeat(2,minmax(0,1fr))}.facts{grid-template-columns:repeat(2,minmax(0,1fr))}.verdicts{grid-template-columns:minmax(0,1fr)}.vgal{grid-template-columns:repeat(2,minmax(0,1fr))}.flow div{flex-basis:40%}.flow div::after{display:none}}
+@media(max-width:760px){.two{grid-template-columns:minmax(0,1fr)}.teaser,.gal{grid-template-columns:repeat(2,minmax(0,1fr))}.facts{grid-template-columns:repeat(2,minmax(0,1fr))}.verdicts{grid-template-columns:minmax(0,1fr)}.vgal{grid-template-columns:repeat(2,minmax(0,1fr))}.aug{grid-template-columns:repeat(3,minmax(0,1fr))}.steps>li{padding-left:30px}.flow div{flex-basis:40%}.flow div::after{display:none}}
 @media(max-width:600px){.just{text-align:left}.flow{gap:8px}.flow div{margin:0}table{font-size:13px}th,td{padding:6px 5px}.authors{font-size:17px}}
 </style>
 </head>
@@ -170,18 +180,24 @@ footer{text-align:center;font-size:14px;color:var(--soft);padding:36px 0 48px;ba
    <div class="end"><b>Verdict</b>OK · NG · REIMAGE</div>
   </div>
   <p class="cap">Detection branch. Images are split 75 : 15 : 10 by physical shield <i>before</i> tiling, so no part appears in both training and test. The test set is fixed at 142 tiles holding 89 defects.</p>
-  <h3>CLAHE in action</h3>
-  <p>The shield's reflective metal throws glare into some parts of a photo and leaves others in deep shadow. CLAHE (contrast limited adaptive histogram equalization) splits the image into an 8 × 8 grid and stretches the contrast of each cell separately, capped at a clip limit of 2.0 so flat areas do not turn into noise. Drag the slider across this scratched part to compare.</p>
+  <h3>The pipeline on one part</h3>
+  <p>Each step below is the real output of <code>deploy/inspect_part.py</code> on one photo of a shield with a labelled scratch. This photo was part of the training data, so the run shows how the pipeline works, not how accurate it is; the <a href="#deployment">Deployment</a> section shows parts the model never saw.</p>
+  <ol class="steps">
+  <li><h4>Capture</h4>
+  <p>A FLIR Blackfly S camera takes a 1936 × 1464 grayscale photo. The reflective metal throws glare into some parts of the frame and leaves others in deep shadow. Before anything else, a quality gate checks brightness and sharpness; a photo that fails gets a REIMAGE verdict and goes no further.</p>
+  </li>
+  <li><h4>Grayscale + CLAHE</h4>
+  <p>CLAHE (contrast limited adaptive histogram equalization) splits the image into an 8 × 8 grid and stretches the contrast of each cell separately, capped at a clip limit of 2.0 so flat areas do not turn into noise. Drag the slider to compare the raw photo with the result.</p>
   <div class="cmp" id="cmp" style="--x:50%">
-   <img src="static/clahe/before.webp" alt="Heat shield photo in grayscale before CLAHE: the part is lit unevenly and the holes and lower edge are in deep shadow" width="1200" height="907">
-   <img class="after" src="static/clahe/after.webp" alt="The same photo after CLAHE: detail inside the shadows and around the scratch is visible" width="1200" height="907">
+   <img src="static/pipeline/before.webp" alt="Heat shield photo in grayscale before CLAHE: the part is lit unevenly and the holes and lower edge are in deep shadow" width="1200" height="907">
+   <img class="after" src="static/pipeline/after.webp" alt="The same photo after CLAHE: detail inside the shadows and around the scratch is visible" width="1200" height="907">
    <span class="tag l">Grayscale</span><span class="tag r">After CLAHE</span>
    <i class="handle" aria-hidden="true"></i>
    <input type="range" min="0" max="100" value="50" aria-label="Compare before and after CLAHE: slide to reveal more of either image" id="cmpr">
   </div>
   <div class="zoom">
-   <figure><img src="static/clahe/zoom_before.webp" alt="Close-up of the scratch before CLAHE, faint against the metal" width="800" height="600" loading="lazy"><figcaption>Scratch, before</figcaption></figure>
-   <figure><img src="static/clahe/zoom_after.webp" alt="Close-up of the scratch after CLAHE, darker and sharper edged" width="800" height="600" loading="lazy"><figcaption>Scratch, after CLAHE</figcaption></figure>
+   <figure><img src="static/pipeline/zoom_before.webp" alt="Close-up of the scratch before CLAHE, faint against the metal" width="800" height="600" loading="lazy"><figcaption>Scratch, before</figcaption></figure>
+   <figure><img src="static/pipeline/zoom_after.webp" alt="Close-up of the scratch after CLAHE, darker and sharper edged" width="800" height="600" loading="lazy"><figcaption>Scratch, after CLAHE</figcaption></figure>
   </div>
   <p class="cap">Close-up of the labelled scratch (2× enlargement). Inside its annotated box, the spread of pixel brightness (standard deviation) more than doubles, from 12.9 to 28.1 grey levels. The finer grain on the flat metal is the cost: CLAHE amplifies sensor noise too, which the clip limit keeps small.</p>
   <div class="hist">
@@ -189,6 +205,41 @@ footer{text-align:center;font-size:14px;color:var(--soft);padding:36px 0 48px;ba
    <div><b>Brightness histogram, after CLAHE</b><svg id="ha" viewBox="0 0 256 90" preserveAspectRatio="none" role="img" aria-label="After CLAHE, pixels are spread across the whole brightness range"></svg></div>
   </div>
   <p class="cap">Pixel counts from black (left) to white (right), square-root scale. Before CLAHE, a third of all pixels (35%) are crushed into the 12 darkest of 256 grey levels; afterwards 19% are, and the rest spread more evenly across the range. The spike at full white is glare that was already saturated; CLAHE cannot recover it, which is why badly overexposed images get a REIMAGE verdict.</p>
+  </li>
+  <li><h4>Tiling</h4>
+  <p>This scratch is about 55 pixels across, so shrinking the whole photo to the model's 640-pixel input would erase it. Instead the image is cut into 640 × 640 tiles every 512 pixels, giving 12 tiles that overlap by at least 128 pixels, so a defect on a seam is still whole in at least one tile.</p>
+  <figure class="wide"><img src="static/pipeline/tiles.webp" alt="The CLAHE image cut into 12 numbered tiles in a 4 by 3 grid; tiles 7 and 11 are outlined because both contain the scratch" width="1224" height="916" loading="lazy"></figure>
+  <p class="cap">The 12 tiles the model sees. The scratch falls in the overlap of tiles 7 and 11 (outlined).</p>
+  </li>
+  <li><h4>Augmentation <span class="only">training only</span></h4>
+  <p>To stretch 49 shields into enough training data, each defect tile got 4 offline copies with random rotation (±15°), flips, scaling (0.8–1.2×), brightness and contrast (±35%), sharpening, blur and noise. YOLO's mosaic augmentation then mixes tiles again during training. These are the real copies of one tile of this photo.</p>
+  <div class="aug">
+   <figure><img src="static/pipeline/aug_orig.webp" alt="Original training tile with the scratch near the centre" width="320" height="320" loading="lazy"><figcaption>Original</figcaption></figure>
+   <figure><img src="static/pipeline/aug_aug0.webp" alt="Augmented copy: rotated, shrunk and noisy" width="320" height="320" loading="lazy"><figcaption>Copy 1</figcaption></figure>
+   <figure><img src="static/pipeline/aug_aug1.webp" alt="Augmented copy: flipped and darker" width="320" height="320" loading="lazy"><figcaption>Copy 2</figcaption></figure>
+   <figure><img src="static/pipeline/aug_aug2.webp" alt="Augmented copy: brighter and noisy" width="320" height="320" loading="lazy"><figcaption>Copy 3</figcaption></figure>
+   <figure><img src="static/pipeline/aug_aug3.webp" alt="Augmented copy: flipped, blurred and noisy" width="320" height="320" loading="lazy"><figcaption>Copy 4</figcaption></figure>
+  </div>
+  </li>
+  <li><h4>Detection on each tile</h4>
+  <p>YOLOv8s runs on all 12 tiles in one batch. Because the scratch sits in the overlap, it is found twice: once in tile 7 and once in tile 11.</p>
+  <div class="zoom">
+   <figure><img src="static/pipeline/tile7.webp" alt="Tile 7 with a box around the scratch, confidence 0.93" width="640" height="640" loading="lazy"><figcaption>Tile 7</figcaption></figure>
+   <figure><img src="static/pipeline/tile11.webp" alt="Tile 11 with a box around the same scratch, confidence 0.91" width="640" height="640" loading="lazy"><figcaption>Tile 11</figcaption></figure>
+  </div>
+  </li>
+  <li><h4>Merge</h4>
+  <p>Boxes are moved back to full-image coordinates and duplicates of the same class are merged with non-maximum suppression (IoU 0.5). The two scratch boxes become one, at 0.93. In total the tiles produced 11 boxes above the deployed threshold of 0.02, and 8 remain after merging.</p>
+  <figure class="wide"><img src="static/pipeline/merged.webp" alt="Full photo with the merged detections: a solid box on the scratch at 0.93, a solid box labelled hole defect 0.38 on a thin strip at a tile edge, and weaker dashed boxes" width="1200" height="907" loading="lazy"></figure>
+  <p class="cap">Solid boxes: confidence 0.25 or higher. Dashed: between 0.02 and 0.25. Only the scratch is a real defect. The rest, including the <i>hole defect 0.38</i>, are thin slivers cut off at tile edges. They do not change this verdict, but on defect-free parts this kind of box causes false rejects, which is why the threshold matters (see <a href="#deployment">Deployment</a>).</p>
+  </li>
+  <li><h4>Verdict</h4>
+  <p>Any box above the threshold makes the part NG. The result is written to the CSV log that feeds the ERP system and sent to the line PLC as one line of JSON. These are the actual outputs for this part (this run took 144 ms on a desktop GPU):</p>
+  <pre><code>timestamp,part_id,verdict,reason,n_defects,classes,ms
+2026-12-08T11:46:42,hs_f_011_13,NG,"8 defect(s), top: scratch 0.93",8,edge_defect;hole_defect;scratch,144</code></pre>
+  <pre><code>{"part_id": "hs_f_011_13", "verdict": "NG", "n_defects": 8}</code></pre>
+  </li>
+  </ol>
   <h3>Dataset</h3>
   <p>49 heat shields (41 defective, 8 defect-free) from an industrial partner, imaged from an oblique primary view (439 images) and an overhead secondary view (398 images). Seven defect classes: edge defect (91 instances), split (129), dent (38), scratch (53), unhemming (66), cut off (77) and hole defect (76). Detectors are scored at confidence 0.25 and IoU ≥ 0.50, with macro-F2 to weight recall above precision, since a missed defect costs more than a second look at a good part.</p>
   <h3>Classification branch</h3>
