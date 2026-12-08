@@ -82,10 +82,19 @@ tr.best td{font-weight:700}
 .verdicts div{border:1px solid var(--rule);border-top:4px solid;border-radius:6px;padding:12px}
 .verdicts b{font-size:20px;display:block}
 .verdicts span{font-size:15px;color:var(--soft)}
+.vlabel{margin:18px 0 8px;font-size:15px;color:var(--soft)}
+.vlabel b{display:inline-block;color:#fff;font-size:14px;padding:1px 10px;border-radius:4px;margin-right:6px}
+.v-ok{background:#3c8c3c}.v-ng{background:#c0503c}
+.vgal{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.vgal figure{margin:0;position:relative}
+.vgal img{display:block;width:100%;height:auto;aspect-ratio:960/726;border-radius:4px;background:#111}
+.vgal figure b{position:absolute;top:8px;left:8px;color:#fff;font-size:13px;padding:1px 8px;border-radius:4px}
+.vgal figcaption{font-size:14px;padding:5px 2px 0;display:flex;justify-content:space-between;gap:8px}
+.vgal figcaption em{font-style:normal;font-weight:700;color:var(--hot)}
 pre{background:var(--light);border-radius:6px;padding:14px 16px;overflow-x:auto;font:14px/1.5 Consolas,Menlo,monospace;margin:0 0 14px}
 .copy{float:right;font:inherit;font-size:14px;min-height:36px;padding:0 14px;border-radius:999px;border:1px solid #bbb;background:#fff;cursor:pointer;margin:0 0 8px 8px}
 footer{text-align:center;font-size:14px;color:var(--soft);padding:36px 0 48px;background:var(--light);margin-top:44px}
-@media(max-width:760px){.two{grid-template-columns:minmax(0,1fr)}.teaser,.gal{grid-template-columns:repeat(2,minmax(0,1fr))}.facts{grid-template-columns:repeat(2,minmax(0,1fr))}.verdicts{grid-template-columns:minmax(0,1fr)}.flow div{flex-basis:40%}.flow div::after{display:none}}
+@media(max-width:760px){.two{grid-template-columns:minmax(0,1fr)}.teaser,.gal{grid-template-columns:repeat(2,minmax(0,1fr))}.facts{grid-template-columns:repeat(2,minmax(0,1fr))}.verdicts{grid-template-columns:minmax(0,1fr)}.vgal{grid-template-columns:repeat(2,minmax(0,1fr))}.flow div{flex-basis:40%}.flow div::after{display:none}}
 @media(max-width:600px){.just{text-align:left}.flow{gap:8px}.flow div{margin:0}table{font-size:13px}th,td{padding:6px 5px}.authors{font-size:17px}}
 </style>
 </head>
@@ -190,6 +199,13 @@ footer{text-align:center;font-size:14px;color:var(--soft);padding:36px 0 48px;ba
    <div style="border-top-color:var(--hot)"><b>NG</b><span>At least one defect found. The part is rejected.</span></div>
    <div style="border-top-color:#d9a400"><b>REIMAGE</b><span>The image is too dark, too bright or blurred to judge. Capture again.</span></div>
   </div>
+  <h3>OK and NG verdicts on whole parts</h3>
+  <p>Full 1936 × 1464 photos run through <code>deploy/inspect_part.py</code> with its default settings. None of these photos were used in training. Boxes show detections at confidence 0.25 or higher; on the OK parts, the highest score anywhere in the image stayed below 0.02, so they pass at the deployed threshold too.</p>
+  <p class="vlabel"><b class="v-ok">OK</b> Defect-free parts, passed</p>
+  <div class="vgal" id="vok"></div>
+  <p class="vlabel"><b class="v-ng">NG</b> Defective parts, rejected. The box marks the defect that was found.</p>
+  <div class="vgal" id="vng"></div>
+  <p class="cap">Examples were chosen to show correct verdicts. They illustrate how the system behaves, not how often it is right.</p>
   <h3>Choosing the operating threshold</h3>
   <p>Lowering the confidence threshold trades false rejects for misses. At 0.10 the deployed detector reached 98.9% box recall and 91.7% precision.</p>
   <div class="scroll"><table>
@@ -251,6 +267,10 @@ const gal=[["edge_defect","Edge defect",0.95],["split","Split",0.89],["dent","De
 const fig=([f,n,c])=>`<figure${c===null?' class="ok"':''}><img src="${IMG+f}.webp" alt="${c===null?'Defect-free tile, no detections':'Detected '+n.toLowerCase()}" width="560" height="560" loading="lazy"><figcaption><span>${n}</span><em>${c===null?'OK':c.toFixed(2)}</em></figcaption></figure>`;
 document.getElementById("teaser").innerHTML=[0,2,3,5].map(i=>`<img src="${IMG+gal[i][0]}.webp" alt="Detected ${gal[i][1].toLowerCase()}, confidence ${gal[i][2]}" width="560" height="560">`).join("");
 document.getElementById("gal").innerHTML=gal.map(fig).join("");
+const V="static/verdicts/";
+const vfig=(f,v,cap,c)=>`<figure><img src="${V+f}.webp" alt="${v==="OK"?"Defect-free heat shield, verdict OK":"Heat shield with "+cap.toLowerCase()+", verdict NG"}" width="960" height="726" loading="lazy"><b class="v-${v.toLowerCase()}">${v}</b><figcaption><span>${cap}</span>${c?`<em>${c.toFixed(2)}</em>`:""}</figcaption></figure>`;
+document.getElementById("vok").innerHTML=[["ok_1","Primary view"],["ok_2","Overhead view"],["ok_3","Overhead view"]].map(([f,c])=>vfig(f,"OK",c)).join("");
+document.getElementById("vng").innerHTML=[["ng_hole_defect","Hole defect",0.93],["ng_cut_off","Cut off",0.90],["ng_unhemming","Unhemming",0.90],["ng_dent","Dent",0.87],["ng_split","Split",0.86],["ng_edge_defect","Edge defect",0.78]].map(([f,c,s])=>vfig(f,"NG",c,s)).join("");
 
 const dets=[["YOLOv8n",86],["YOLOv8s",98],["YOLOv8m",85],["YOLO11n",82],["YOLO11s",92]];
 document.getElementById("dets").innerHTML=dets.map(([n,v])=>`<div class="bar${v==98?" best":""}"><span>${n}</span><div class="tr"><div class="fl" style="width:${v}%"></div></div><em>${v}%</em></div>`).join("");
