@@ -38,6 +38,13 @@ li{margin:2px 0}
 .pt .im{width:120px;aspect-ratio:3/2;background:#1d2133;border:1px solid #2c3249;color:#88a5d1}
 .pt .im svg{width:100%;height:100%;display:block}
 .pt p{margin:0}
+.org{display:grid;grid-template-columns:120px minmax(0,1fr);gap:20px;align-items:start;padding:10px 0}
+.logo{width:120px;height:64px;background:#fff;border-radius:4px;display:grid;place-items:center;padding:8px 10px}
+.logo img{display:block;max-width:100%;max-height:48px;width:auto;height:auto}
+.logo.wide{padding:8px 4px}
+.logo.txt{color:#1a2942;font-weight:bold;font-size:15px;text-align:center;line-height:1.15}
+.org ul{margin:6px 0 0;padding-left:20px}
+.org p{margin:0}
 .sk{border-collapse:collapse;width:100%}
 .sk th,.sk td{text-align:left;vertical-align:top;padding:4px 14px 4px 0}
 .sk th{white-space:nowrap;width:1%}
@@ -47,6 +54,7 @@ footer{margin-top:24px;font-size:14px;opacity:.8}
  .head img{width:120px}
  h1{font-size:26px}
  .pt{grid-template-columns:80px minmax(0,1fr);gap:12px}.pt .im{width:80px}
+ .org{grid-template-columns:80px minmax(0,1fr);gap:12px}.logo{width:80px;height:48px;padding:6px}.logo img{max-height:36px}.logo.txt{font-size:12px}
  ul{padding-left:22px}
  .sk th{white-space:normal;width:35%}
 }
@@ -90,7 +98,7 @@ footer{margin-top:24px;font-size:14px;opacity:.8}
 <hr>
 
 <h3 id="experience">Professional Experience:</h3>
-<ul id="jobs"></ul>
+<div id="jobs"></div>
 <div class="btt"><a href="#top">[<b>Back to top</b>]</a></div>
 <hr>
 
@@ -101,16 +109,20 @@ footer{margin-top:24px;font-size:14px;opacity:.8}
 <hr>
 
 <h3 id="education">Education &amp; Credentials:</h3>
-<ul>
- <li><span class="aw">2026</span> <strong>Master of Engineering, Systems and Technology</strong>, McMaster University, Hamilton, ON.
-  <br><em>Automation and Smart Systems, Sept 2025 to Dec 2026.</em></li>
- <li><span class="aw">2015</span> <strong>Bachelor of Engineering, Mechanical Engineering</strong> (Manufacturing Engineering Technology), McMaster University.
-  <br><em>Graduated summa cum laude. Entrance Scholarship. Coursework in FEA, advanced manufacturing and structural analysis.</em></li>
- <li><span class="aw">2024</span> <strong>Certificate in Business Management</strong>, Mohawk College, Hamilton, ON.
-  <br><em>Leadership and supervision, SWOT analysis, organizational behaviour.</em></li>
- <li><strong>P.Eng.</strong>, Professional Engineers Ontario.</li>
- <li><strong>Member</strong>, McMaster Alumni Association.</li>
-</ul>
+<div class="org"><div class="logo"><img src="images/logos/mcmaster.png" alt="McMaster University" width="183" height="96"></div><div>
+ <p><span class="aw">2026</span> <strong>Master of Engineering, Systems and Technology</strong>, McMaster University, Hamilton, ON.
+  <br><em>Automation and Smart Systems, Sept 2025 to Dec 2026. W Booth Academic Excellence Scholarship.</em></p>
+ <p style="margin-top:10px"><span class="aw">2015</span> <strong>Bachelor of Engineering, Mechanical Engineering</strong> (Manufacturing Engineering Technology), McMaster University.
+  <br><em>Graduated summa cum laude. Entrance Scholarship. Coursework in FEA, advanced manufacturing and structural analysis.</em></p>
+ <p style="margin-top:10px"><strong>Member</strong>, McMaster Alumni Association.</p>
+</div></div>
+<div class="org"><div class="logo wide"><img src="images/logos/mohawk.png" alt="Mohawk College" width="280" height="47"></div><div>
+ <p><span class="aw">2024</span> <strong>Certificate in Business Management</strong>, Mohawk College, Hamilton, ON.
+  <br><em>Leadership and supervision, SWOT analysis, organizational behaviour.</em></p>
+</div></div>
+<div class="org"><div class="logo txt">P.Eng.</div><div>
+ <p><strong>Professional Engineer (P.Eng.)</strong>, Professional Engineers Ontario.</p>
+</div></div>
 <div class="btt"><a href="#top">[<b>Back to top</b>]</a></div>
 <hr>
 
@@ -124,19 +136,19 @@ footer{margin-top:24px;font-size:14px;opacity:.8}
 <script>
 {
 const jobs=[
- {t:"Mechanical Design Engineer",o:"S&amp;C Electric Company, Toronto, ON",d:"Aug 2020 to present",
+ {l:["sandc","S&amp;C Electric Company",56,56],t:"Mechanical Design Engineer",o:"S&amp;C Electric Company, Toronto, ON",d:"Aug 2020 to present",
   b:["Designed and released sheet metal enclosures, busbar systems and sub-assemblies for low, medium and high voltage switchgear (<strong>4.16–46 kV</strong>).",
      "Produced detailed 3D models and 2D drawings in <strong>Solid Edge</strong> and <strong>MicroStation</strong>, and supported engineering change orders (ECOs) and drawing updates.",
      "Optimized electrical cabinet designs for thermal and structural performance in line with the National Electrical Safety Code.",
      "Worked with manufacturing, QA and vendors, and mentored junior designers on DFM best practices.",
      "Took part in Agile planning, using Asana for task tracking and project coordination."]},
- {t:"Intermediate Mechanical Designer",o:"AVL Manufacturing, Hamilton, ON",d:"Jan 2020 to Jul 2020",
+ {l:["avl","AVL Manufacturing",270,79],t:"Intermediate Mechanical Designer",o:"AVL Manufacturing, Hamilton, ON",d:"Jan 2020 to Jul 2020",
   b:["Designed custom enclosures and structural assemblies for diesel generator sets from <strong>75 kW to 2.75 MW</strong>, meeting acoustic and thermal requirements.",
      "Created 3D CAD models and 2D fabrication drawings in <strong>SolidWorks</strong> for CNC machining, laser cutting and sheet metal fabrication.",
      "Engineered layouts for generator skids, exhaust routing, fuel systems, HVAC integration and battery enclosures for energy storage.",
      "Ran <strong>FEA</strong> on structural frames, enclosures and welded assemblies; reviewed tolerance stack-ups, weldments and BOMs.",
      "Coordinated with suppliers on sheet metal forming, plating, coating and joining."]},
- {t:"Industrial Project Designer",o:"Econolift Ltd., Mississauga, ON",d:"Jan 2016 to Dec 2019",
+ {l:null,n:"Econolift",t:"Industrial Project Designer",o:"Econolift Ltd., Mississauga, ON",d:"Jan 2016 to Dec 2019",
   b:["Engineered ergonomic pneumatic and hydraulic lift platforms, tilt machines, dumpers, upenders and geared powered turntables to strict load and safety tolerances.",
      "Produced fabrication drawings, BOMs and technical documentation in VISUAL ERP.",
      "Implemented lean design strategies that cut production costs by <span class=\"hl\">12%</span>.",
@@ -163,7 +175,7 @@ const sk=[
  ["Tools","VISUAL ERP, Power BI, Python, MATLAB, Ansys, Microsoft Project, Orange, PubNub, Node-RED, Grafana, InfluxDB"],
  ["Ways of working","Agile collaboration, vendor coordination, mentorship"]
 ];
-document.getElementById('jobs').innerHTML=jobs.map(j=>`<li><strong>${j.t}</strong>, <em>${j.o}</em>, ${j.d}.<ul>${j.b.map(x=>`<li>${x}</li>`).join('')}</ul></li>`).join('');
+document.getElementById('jobs').innerHTML=jobs.map(j=>`<div class="org">${j.l?`<div class="logo"><img src="images/logos/${j.l[0]}.png" alt="${j.l[1]}" width="${j.l[2]}" height="${j.l[3]}"></div>`:`<div class="logo txt">${j.n}</div>`}<div><strong>${j.t}</strong>, <em>${j.o}</em>, ${j.d}.<ul>${j.b.map(x=>`<li>${x}</li>`).join('')}</ul></div></div>`).join('');
 document.getElementById('works').innerHTML=works.map(w=>`<div class="pt"><div class="im">${ico[w.i]}</div><p><a href="#work"><strong>"${w.t}"</strong></a>,<br>${w.a}<br><i><strong>${w.v}</strong>, ${w.y}.</i></p></div>`).join('');
 document.getElementById('sk').innerHTML=sk.map(s=>`<tr><th>${s[0]}:</th><td>${s[1]}</td></tr>`).join('');
 document.getElementById('yr').textContent=new Date().getFullYear();
