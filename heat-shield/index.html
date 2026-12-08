@@ -82,6 +82,22 @@ tr.best td{font-weight:700}
 .verdicts div{border:1px solid var(--rule);border-top:4px solid;border-radius:6px;padding:12px}
 .verdicts b{font-size:20px;display:block}
 .verdicts span{font-size:15px;color:var(--soft)}
+.cmp{position:relative;border-radius:4px;overflow:hidden;background:#111;user-select:none;touch-action:pan-y}
+.cmp img{display:block;width:100%;height:auto;aspect-ratio:1200/907}
+.cmp .after{position:absolute;inset:0;clip-path:inset(0 0 0 var(--x))}
+.cmp .handle{position:absolute;top:0;bottom:0;left:var(--x);width:3px;margin-left:-1.5px;background:#fff;box-shadow:0 0 4px rgba(0,0,0,.6);pointer-events:none}
+.cmp .handle::after{content:"◀ ▶";position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);background:#fff;color:#333;font-size:12px;letter-spacing:2px;padding:6px 8px;border-radius:999px;white-space:nowrap;box-shadow:0 1px 4px rgba(0,0,0,.4)}
+.cmp input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:ew-resize}
+.cmp:has(input:focus-visible){outline:2px solid #3273dc;outline-offset:2px}
+.cmp .tag{position:absolute;top:10px;background:rgba(0,0,0,.65);color:#fff;font-size:13px;padding:2px 9px;border-radius:4px;pointer-events:none}
+.cmp .l{left:10px}.cmp .r{right:10px}
+.zoom{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:12px}
+.zoom figure{margin:0}.zoom img{display:block;width:100%;height:auto;border-radius:4px}
+.zoom figcaption{font-size:14px;padding:5px 2px 0}
+.hist{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:18px}
+.hist b{display:block;font-size:14px;font-weight:600;color:var(--head);margin-bottom:4px}
+.hist svg{display:block;width:100%;height:90px;background:linear-gradient(90deg,#000,#fff) bottom/100% 6px no-repeat;border-bottom:1px solid var(--rule)}
+.hist rect{fill:#9aa9bd}#ha rect{fill:var(--hot)}
 .vlabel{margin:18px 0 8px;font-size:15px;color:var(--soft)}
 .vlabel b{display:inline-block;color:#fff;font-size:14px;padding:1px 10px;border-radius:4px;margin-right:6px}
 .v-ok{background:#3c8c3c}.v-ng{background:#c0503c}
@@ -154,6 +170,25 @@ footer{text-align:center;font-size:14px;color:var(--soft);padding:36px 0 48px;ba
    <div class="end"><b>Verdict</b>OK · NG · REIMAGE</div>
   </div>
   <p class="cap">Detection branch. Images are split 75 : 15 : 10 by physical shield <i>before</i> tiling, so no part appears in both training and test. The test set is fixed at 142 tiles holding 89 defects.</p>
+  <h3>CLAHE in action</h3>
+  <p>The shield's reflective metal throws glare into some parts of a photo and leaves others in deep shadow. CLAHE (contrast limited adaptive histogram equalization) splits the image into an 8 × 8 grid and stretches the contrast of each cell separately, capped at a clip limit of 2.0 so flat areas do not turn into noise. Drag the slider across this scratched part to compare.</p>
+  <div class="cmp" id="cmp" style="--x:50%">
+   <img src="static/clahe/before.webp" alt="Heat shield photo in grayscale before CLAHE: the part is lit unevenly and the holes and lower edge are in deep shadow" width="1200" height="907">
+   <img class="after" src="static/clahe/after.webp" alt="The same photo after CLAHE: detail inside the shadows and around the scratch is visible" width="1200" height="907">
+   <span class="tag l">Grayscale</span><span class="tag r">After CLAHE</span>
+   <i class="handle" aria-hidden="true"></i>
+   <input type="range" min="0" max="100" value="50" aria-label="Compare before and after CLAHE: slide to reveal more of either image" id="cmpr">
+  </div>
+  <div class="zoom">
+   <figure><img src="static/clahe/zoom_before.webp" alt="Close-up of the scratch before CLAHE, faint against the metal" width="800" height="600" loading="lazy"><figcaption>Scratch, before</figcaption></figure>
+   <figure><img src="static/clahe/zoom_after.webp" alt="Close-up of the scratch after CLAHE, darker and sharper edged" width="800" height="600" loading="lazy"><figcaption>Scratch, after CLAHE</figcaption></figure>
+  </div>
+  <p class="cap">Close-up of the labelled scratch (2× enlargement). Inside its annotated box, the spread of pixel brightness (standard deviation) more than doubles, from 12.9 to 28.1 grey levels. The finer grain on the flat metal is the cost: CLAHE amplifies sensor noise too, which the clip limit keeps small.</p>
+  <div class="hist">
+   <div><b>Brightness histogram, grayscale</b><svg id="hb" viewBox="0 0 256 90" preserveAspectRatio="none" role="img" aria-label="Before CLAHE, a third of pixels sit at the very dark end, with a spike of glare at full white"></svg></div>
+   <div><b>Brightness histogram, after CLAHE</b><svg id="ha" viewBox="0 0 256 90" preserveAspectRatio="none" role="img" aria-label="After CLAHE, pixels are spread across the whole brightness range"></svg></div>
+  </div>
+  <p class="cap">Pixel counts from black (left) to white (right), square-root scale. Before CLAHE, a third of all pixels (35%) are crushed into the 12 darkest of 256 grey levels; afterwards 19% are, and the rest spread more evenly across the range. The spike at full white is glare that was already saturated; CLAHE cannot recover it, which is why badly overexposed images get a REIMAGE verdict.</p>
   <h3>Dataset</h3>
   <p>49 heat shields (41 defective, 8 defect-free) from an industrial partner, imaged from an oblique primary view (439 images) and an overhead secondary view (398 images). Seven defect classes: edge defect (91 instances), split (129), dent (38), scratch (53), unhemming (66), cut off (77) and hole defect (76). Detectors are scored at confidence 0.25 and IoU ≥ 0.50, with macro-F2 to weight recall above precision, since a missed defect costs more than a second look at a good part.</p>
   <h3>Classification branch</h3>
@@ -267,6 +302,12 @@ const gal=[["edge_defect","Edge defect",0.95],["split","Split",0.89],["dent","De
 const fig=([f,n,c])=>`<figure${c===null?' class="ok"':''}><img src="${IMG+f}.webp" alt="${c===null?'Defect-free tile, no detections':'Detected '+n.toLowerCase()}" width="560" height="560" loading="lazy"><figcaption><span>${n}</span><em>${c===null?'OK':c.toFixed(2)}</em></figcaption></figure>`;
 document.getElementById("teaser").innerHTML=[0,2,3,5].map(i=>`<img src="${IMG+gal[i][0]}.webp" alt="Detected ${gal[i][1].toLowerCase()}, confidence ${gal[i][2]}" width="560" height="560">`).join("");
 document.getElementById("gal").innerHTML=gal.map(fig).join("");
+const cmp=document.getElementById("cmp"),cmpr=document.getElementById("cmpr");
+cmpr.addEventListener("input",()=>cmp.style.setProperty("--x",cmpr.value+"%"));
+const H={hb:[142722,484939,367817,79158,49964,36298,38882,37464,37321,40205,45818,50978,48224,40785,36559,36472,37739,41924,35058,19927,13569,12235,11723,12745,13319,13652,13421,13232,13274,13069,13151,14034,15960,16519,17357,18395,21635,21732,20274,19519,18390,16881,16302,16513,14404,14266,16295,20341,23206,25205,26729,32259,32038,29849,30230,31074,31415,34035,33302,34781,36829,36893,38499,207499],
+ha:[3389,193325,331159,187395,184587,125841,55256,38513,28403,25205,22867,24208,25472,24992,25576,24934,25556,25647,26327,26781,27525,29865,34732,40330,43687,40392,35148,31059,27934,24846,23268,21454,19629,18739,18523,18423,19676,21381,24665,31821,39719,41960,42128,43091,38538,34552,32222,31468,32097,32047,29310,26551,25382,25145,24135,24768,24096,24694,22482,20933,19177,19449,14263,187567]};
+const hmax=Math.sqrt(Math.max(...H.hb,...H.ha));
+for(const id in H)document.getElementById(id).innerHTML=H[id].map((v,i)=>{const h=Math.sqrt(v)/hmax*82;return `<rect x="${i*4+.5}" y="${84-h}" width="3" height="${h}"/>`}).join("");
 const V="static/verdicts/";
 const vfig=(f,v,cap,c)=>`<figure><img src="${V+f}.webp" alt="${v==="OK"?"Defect-free heat shield, verdict OK":"Heat shield with "+cap.toLowerCase()+", verdict NG"}" width="960" height="726" loading="lazy"><b class="v-${v.toLowerCase()}">${v}</b><figcaption><span>${cap}</span>${c?`<em>${c.toFixed(2)}</em>`:""}</figcaption></figure>`;
 document.getElementById("vok").innerHTML=[["ok_1","Primary view"],["ok_2","Overhead view"],["ok_3","Overhead view"]].map(([f,c])=>vfig(f,"OK",c)).join("");
