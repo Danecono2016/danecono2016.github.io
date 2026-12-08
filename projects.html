@@ -67,6 +67,15 @@ svg text{font:13px Arial,Helvetica,sans-serif;fill:var(--ink);paint-order:stroke
 .files td{border-top:1px solid var(--line);padding:6px 10px 6px 0;vertical-align:top}
 .files td:first-child{white-space:nowrap;color:var(--link);font-family:Consolas,Menlo,monospace;font-size:13px}
 .note{font-size:13px;color:var(--soft)}
+.gal{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:10px 0 0}
+.gal figure{margin:0;background:#0d0f18;border:1px solid var(--line)}
+.gal img{display:block;width:100%;height:auto;aspect-ratio:1}
+.gal figcaption{display:flex;justify-content:space-between;gap:8px;padding:6px 8px;font-size:14px}
+.gal figcaption em{font-style:normal;color:var(--hot);font-weight:bold;white-space:nowrap}
+.gal .ok em{color:#7cc27c}
+.key{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px;color:var(--soft);margin:8px 0 0}
+.key i{display:inline-block;width:14px;height:10px;border:2px solid;margin-right:6px;vertical-align:-1px}
+@media(max-width:760px){.gal{grid-template-columns:repeat(2,minmax(0,1fr))}}
 footer{margin-top:28px;font-size:14px;color:var(--soft)}
 .btt{text-align:right;font-size:14px;margin:6px 0 0}
 @media(max-width:760px){.top,.two{grid-template-columns:minmax(0,1fr)}}
@@ -129,6 +138,7 @@ const repos=[
 const CATS=[["all","All"],["vision","Computer vision"],["course","Coursework"],["web","Website"]];
 const steps=[["1A","Raw images",5.7],["1B","CLAHE + tiles",56.7],["1C","+ offline aug.",69.8],["1D","+ runtime aug.",89.0],["1E","Both aug.",90.5],["2E","+ 2nd camera",98.1]];
 const dets=[["YOLOv8n",86],["YOLOv8s",98],["YOLOv8m",85],["YOLO11n",82],["YOLO11s",92]];
+const gal=[["edge_defect","Edge defect",0.95],["split","Split",0.89],["dent","Dent",0.95],["scratch","Scratch",0.94],["unhemming","Unhemming",0.93],["cut_off","Cut off",0.95],["hole_defect","Hole defect",0.93],["clean","No defect",null]];
 const files=[["deploy/inspect_part.py","Inspection station: image, folder or live camera in; CLAHE, 640 px tiles, YOLOv8s, merged boxes; OK, NG or REIMAGE out, logged to CSV and sent to the PLC."],
  ["configs/yolov8s_exp2e.yaml","Training settings of the best detector (experiment 2E)."],
  ["app/train.py","Trains ResNet, ViT, ResNet101-CBAM-FCA, sinusoidal ViT or a ResNet-ViT hybrid, with CLI options for dataset, epochs and batch size."],
@@ -160,6 +170,10 @@ const feat=()=>`<div class="feat">
    <p style="margin-top:14px">YOLOv8s found <span class="hot">87 of 89</span> test defects at 120 frames per second, across seven classes (edge, split, dent, scratch, unhemming, cut off, hole) in 837 images from two camera views. In deployment each part gets an OK, NG or REIMAGE verdict that goes to the PLC and is logged in the ERP system.</p>
   </div>
  </div>
+ <h3>Real detections on the test set</h3>
+ <p class="note" style="max-width:none">Output of the trained YOLOv8s on held-out test tiles from shields it never saw in training: one example of each defect class, and a clean tile it correctly left alone. Across all 142 test tiles it found 87 of the 89 labelled defects at confidence 0.25.</p>
+ <div class="gal">${gal.map(([f,n,c])=>`<figure${c===null?' class="ok"':''}><img src="images/detections/${f}.webp" alt="${c===null?'Clean heat shield tile with no detections':'Detected '+n.toLowerCase()+' on a heat shield'}" loading="lazy" width="560" height="560"><figcaption><span>${n}</span><em>${c===null?'OK':c.toFixed(2)}</em></figcaption></figure>`).join("")}</div>
+ <p class="key"><span><i style="border-color:#d0705e"></i>Model detection with confidence</span><span><i style="border-color:#78c878"></i>Human annotation (where not hidden under the detection)</span></p>
  <h3>What is in the code</h3>
  <table class="files"><tbody>${files.map(([f,t])=>`<tr><td>${esc(f)}</td><td>${esc(t)}</td></tr>`).join("")}</tbody></table>
  <p class="note" style="margin-top:10px">The README explains the problem, data, method, full results and how to deploy the station on a production line.</p>
