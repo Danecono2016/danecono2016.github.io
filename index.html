@@ -34,9 +34,12 @@ ul{padding-left:32px;margin:10px 0}
 ul ul{margin:2px 0}
 li{margin:2px 0}
 .btt{text-align:right;margin:8px 0 4px}
-.pt{display:grid;grid-template-columns:120px minmax(0,1fr);gap:20px;align-items:start;padding:12px 0}
-.pt .im{width:120px;aspect-ratio:3/2;background:#1d2133;border:1px solid #2c3249;color:#88a5d1}
-.pt .im svg{width:100%;height:100%;display:block}
+.pt{display:grid;grid-template-columns:240px minmax(0,1fr);gap:22px;align-items:start;padding:14px 0}
+.pt .im{width:240px}
+.pt .im img{width:240px;aspect-ratio:4/3;object-fit:cover;display:block;border:1px solid #2c3249}
+.pt .ph{width:240px;aspect-ratio:4/3;background:#1d2133;border:1px solid #2c3249;color:#88a5d1}
+.pt .ph svg{width:100%;height:100%;display:block}
+.cr{font-size:12.5px;opacity:.85;margin-top:3px}
 .pt p{margin:0}
 .org{display:grid;grid-template-columns:220px minmax(0,1fr);gap:36px;align-items:start;padding:18px 0}
 .logo{width:220px;height:120px;display:grid;place-items:center;padding:8px 6px}
@@ -57,7 +60,7 @@ footer{margin-top:24px;font-size:14px;opacity:.8}
  .head{grid-template-columns:120px minmax(0,1fr);gap:18px}
  .head img{width:120px}
  h1{font-size:26px}
- .pt{grid-template-columns:80px minmax(0,1fr);gap:12px}.pt .im{width:80px}
+ .pt{grid-template-columns:1fr;gap:8px}.pt .im,.pt .im img,.pt .ph{width:100%;max-width:360px}
  .org{grid-template-columns:minmax(0,1fr);gap:10px}.logo{width:180px;height:96px;padding:10px 14px}.logo img{max-height:72px}
  ul{padding-left:22px}
  .sk th{white-space:normal;width:35%}
@@ -170,8 +173,8 @@ const ico={
  fea:`<svg viewBox="0 0 180 120" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5"><defs><linearGradient id="fe" x1="0" x2="1"><stop offset="0" stop-color="#88a5d1" stop-opacity=".15"/><stop offset=".7" stop-color="#ccab6b" stop-opacity=".55"/><stop offset="1" stop-color="#d0705e" stop-opacity=".75"/></linearGradient></defs><path d="M24 34h132v20H24z" fill="url(#fe)"/>${Array.from({length:12},(_,i)=>`<line x1="${24+i*11}" y1="34" x2="${24+i*11}" y2="54"/>`).join('')}<path d="M24 26v70M16 96h16" stroke-width="2.5"/><path d="M156 62v22M150 78l6 6 6-6" stroke-width="2"/><path d="M24 66q66 6 132 26" stroke-dasharray="4 3"/></svg>`
 };
 const works=[
- {i:"sw",t:"Medium and high voltage switchgear enclosures",a:"Sheet metal enclosures, busbar systems and sub-assemblies for 4.16–46 kV switchgear, tuned for thermal and structural performance.",v:"S&amp;C Electric Company",y:"2020 to present"},
- {i:"gen",t:"Diesel generator enclosures, 75 kW to 2.75 MW",a:"Acoustic and thermal enclosures, generator skids, exhaust and fuel routing, HVAC integration and battery enclosures.",v:"AVL Manufacturing",y:"2020"},
+ {i:"sw",img:"images/work/sandc-switchgear-internal.jpg",alt:"S&amp;C custom metal-enclosed switchgear with doors open, showing internal components",cr:"S&amp;C Electric Company",cu:"https://www.sandc.com/en/products--services/products/custom-metal-enclosed-switch-gear/",t:"Medium and high voltage switchgear enclosures",a:"Sheet metal enclosures, busbar systems and sub-assemblies for 4.16–46 kV switchgear, tuned for thermal and structural performance. Shown: S&amp;C custom metal-enclosed switchgear, internal view.",v:"S&amp;C Electric Company",y:"2020 to present"},
+ {i:"gen",img:"images/work/avl-enclosure-internal.jpg",alt:"Inside an AVL power enclosure: aisle lined with electrical cabinets",cr:"AVL Manufacturing",cu:"https://avlmfg.com/solutions/custom-solutions/",t:"Diesel generator enclosures, 75 kW to 2.75 MW",a:"Acoustic and thermal enclosures, generator skids, exhaust and fuel routing, HVAC integration and battery enclosures. Shown: inside an AVL custom power enclosure.",v:"AVL Manufacturing",y:"2020"},
  {i:"lift",t:"Ergonomic lift tables, tilters and turntables",a:"Pneumatic and hydraulic material-handling equipment; lean design changes cut production cost by 12%.",v:"Econolift Ltd.",y:"2016 to 2019"},
  {i:"fea",t:"Structural validation with FEA and tolerance analysis",a:"Stress and deformation studies on frames, enclosures and welded assemblies, with tolerance stack-ups and prototype checks.",v:"Ansys, ASME Y14.5, AWS D1.1",y:"across roles"}
 ];
@@ -185,7 +188,7 @@ const sk=[
  ["Ways of working","Agile collaboration, vendor coordination, mentorship"]
 ];
 document.getElementById('jobs').innerHTML=jobs.map(j=>`<div class="org">${j.l?`<div class="logo"><img src="images/logos/${j.l[0]}.png" alt="${j.l[1]}" width="${j.l[2]}" height="${j.l[3]}"></div>`:`<div class="logo txt">${j.n}</div>`}<div><h4>${j.o}</h4><span class="chip">${j.c}</span><p class="role">${j.t}</p><ul>${j.b.map(x=>`<li>${x}</li>`).join('')}</ul></div></div>`).join('');
-document.getElementById('works').innerHTML=works.map(w=>`<div class="pt"><div class="im">${ico[w.i]}</div><p><a href="#work"><strong>"${w.t}"</strong></a>,<br>${w.a}<br><i><strong>${w.v}</strong>, ${w.y}.</i></p></div>`).join('');
+document.getElementById('works').innerHTML=works.map(w=>`<div class="pt"><div class="im">${w.img?`<a href="${w.img}"><img src="${w.img}" alt="${w.alt}" loading="lazy"></a><div class="cr">Image: <a href="${w.cu}">${w.cr}</a></div>`:`<div class="ph">${ico[w.i]}</div>`}</div><p><a href="#work"><strong>"${w.t}"</strong></a>,<br>${w.a}<br><i><strong>${w.v}</strong>, ${w.y}.</i></p></div>`).join('');
 document.getElementById('sk').innerHTML=sk.map(s=>`<tr><th>${s[0]}:</th><td>${s[1]}</td></tr>`).join('');
 document.getElementById('yr').textContent=new Date().getFullYear();
 }
