@@ -126,7 +126,7 @@ const repos=[
  {id:"Heat_shield",name:"Heat_shield",cat:"vision",lang:"Python",kb:10475,start:"2026-03-27",end:"2026-03-27",
   sum:"Automated visual inspection of stamped automotive heat shields, built with Ascension Automation Solutions. The repository holds a ready-to-run inspection station that gives each part an OK, NG or REIMAGE verdict for the PLC and ERP, the YOLOv8s training settings, and PyTorch classifier experiments.",
   page:"heat-shield/",tags:["YOLOv8s","Ultralytics","CLAHE + tiling","OpenCV","PyTorch","DINOv2","PLC / ERP output"],feat:true},
- {id:"dhw-analytics",name:"Hot water system analytics (SEP 6DA3)",ext:1,cat:"course",lang:"Python",kb:0,start:"2025-12-05",end:"2025-12-05",
+ {id:"dhw-analytics",name:"Hot water system analytics (SEP 6DA3)",lbl:"Hot water analytics",anchor:"end",ext:1,cat:"course",lang:"Python",kb:0,start:"2025-12-05",end:"2025-12-05",
   img:"images/work/dhw-node-red-dashboard.jpg",imgAlt:"Node-RED dashboard showing real-time actual and predicted water temperature, gauges, a prescriptive alert and an hourly comparison chart",
   sum:"Predictive and prescriptive analytics for a condominium's domestic hot water system, a Group 3 final project at McMaster University. Three weeks of sensor data were replayed through Node-RED as live IoT messages. A Python regression model predicted the tempered water temperature, and a prescriptive layer recommended hot-water flow changes to hold a 49 °C target. My part was the deviation and prescriptive analysis: comparing predicted and actual temperatures and turning the gap into alerts and flow recommendations on the dashboard.",
   tags:["Python","scikit-learn","Linear regression","Node-RED","PubNub","InfluxDB","Group project"],
@@ -222,8 +222,8 @@ const drawTl=()=>{
  const sorted=[...repos].sort((a,b)=>d(a.start)-d(b.start));
  sorted.forEach((r,i)=>{
   const a=x(+d(r.start)),b=Math.max(x(+d(r.end)),a+8),h=r.ext?40:Math.max(10,Math.sqrt(r.kb/10475)*maxH);
-  const lbl=W<520?r.name.replace(".github.io","").replace(/-$/,"").slice(0,12):r.name;
-  const anchor=a>W*0.75?"end":"start",tx=anchor=="end"?b:a;
+  const lbl=W<520?(r.lbl||r.name).replace(".github.io","").replace(/-$/,"").slice(0,12):(r.lbl||r.name);
+  const anchor=r.anchor||(a>W*0.75?"end":"start"),tx=anchor=="end"?b:a;
   s+=`<a href="#${esc(r.id)}"><rect x="${a}" y="${base-h}" width="${b-a}" height="${h}" fill="${LANG[r.lang]}" opacity=".9"><title>${esc(r.name)}</title></rect>
    <text x="${tx}" y="${base-h-8}" text-anchor="${anchor}">${esc(lbl)}</text></a>`;
  });
