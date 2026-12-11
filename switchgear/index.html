@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>27.6 kV Retrofit - Daniel Ebere</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="wrap">
+<header>
+  <a class="site-title" href="../">Daniel Ebere, P.Eng.</a>
+</header>
+<div class="cols">
+<nav id="side" aria-label="Site"></nav>
+<main>
+  <h1>27.6 kV Outdoor Switchgear Retrofit</h1>
+  <p class="meta">S&amp;C Electric · 2026</p>
+  <p>This project replaced 1980s outdoor switchgear at a live utility substation. The new equipment is a fused load-break switch bay, a transition bay to the transformer, and a side low-voltage enclosure for the relay and controls. It had to drop into the footprint of the unit it replaced and connect to the existing transformer.</p>
+  <figure><div class="art" data-art="gear"></div><figcaption>Switch bay and transition bay (illustration).</figcaption></figure>
+
+  <h2>Ratings</h2>
+  <div class="scroll"><table>
+    <thead><tr><th>Rating</th><th>Value</th><th>What it drives</th></tr></thead>
+    <tbody>
+      <tr><td>System / class</td><td>27.6 kV / 34.5 kV (38 max)</td><td>Insulation class</td></tr>
+      <tr><td>Impulse (BIL)</td><td>150 kV</td><td>Air clearances</td></tr>
+      <tr><td>Continuous current</td><td>600 A</td><td>Bus and joints</td></tr>
+      <tr><td>Short circuit</td><td>17.5 kA sym · 28 kA asym</td><td>Bus supports</td></tr>
+      <tr><td>Environment</td><td>Outdoor, NEMA 3R, tamper-resistant</td><td>Sealing, condensation</td></tr>
+      <tr><td>Size and mass</td><td>1651 W × 3353 H mm · ~2,300 kg</td><td>Lifting, anchoring</td></tr>
+    </tbody>
+  </table></div>
+
+  <h2>Constraints</h2>
+  <h3>Fixed footprint</h3>
+  <p>The new gear had to match the old unit: 65 in (1651 mm) wide, the same anchor pattern, and the same height to the transformer.</p>
+  <h3>Existing transformer</h3>
+  <p>The gear close-couples to a transformer throat with no reliable drawings. Bushing height, flange holes and phasing were all unknown. See <a href="transformer-interface.html">Transformer Interface</a>.</p>
+  <h3>Outdoor life</h3>
+  <p>Rain shields on every vent, filtered louvers, an anti-condensation roof coating, and heaters on a humidistat.</p>
+  <h3>Safety interlocks</h3>
+  <p>A key interlock keeps the door locked until the switch is open, and the same key opens the downstream compartments.</p>
+  <p class="note">The hardest trade-off was fitting 150 kV BIL clearances inside a width I couldn't change. Covered bus (epoxy coating, boots on joints) and full-round-edge bar made it fit. See <a href="bus-layout.html">Bus Layout &amp; Hand Calcs</a>.</p>
+
+  <h2>Design decisions</h2>
+  <div class="scroll"><table>
+    <thead><tr><th>Decision</th><th>Options</th><th>Chosen</th><th>Why</th></tr></thead>
+    <tbody>
+      <tr><td>Bus edge</td><td>Square or full round edge</td><td>Full round edge</td><td>Lower field stress at 150 kV BIL</td></tr>
+      <tr><td>Insulation</td><td>Bare bar or covered bus</td><td>Epoxy-covered, booted joints</td><td>Clearance margin in a fixed width</td></tr>
+      <tr><td>Plating</td><td>Tin or silver</td><td>Tin</td><td>Utility spec, stable outdoors, lower cost</td></tr>
+      <tr><td>Transformer link</td><td>Rigid bar or flexible</td><td>Laminated flex, 600 A braid</td><td>Absorbs misalignment and expansion</td></tr>
+      <tr><td>Enclosure</td><td>Galvanized or painted</td><td>11 ga steel, polyester powder</td><td>Utility colour spec, outdoor life</td></tr>
+    </tbody>
+  </table></div>
+
+  <h2>Result</h2>
+  <p>The design was approved by the utility and released to the shop. Looking back, I would get a site survey of the transformer before approval drawings go out, not after, and make slotted holes and flexible links part of the standard retrofit design rather than a fix.</p>
+</main>
+</div>
+<footer>© 2026 Daniel Ebere</footer>
+</div>
+<script src="site.js"></script>
+</body>
+</html>

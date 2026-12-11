@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bus Layout &amp; Hand Calcs - Daniel Ebere</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="wrap">
+<header>
+  <a class="site-title" href="../">Daniel Ebere, P.Eng.</a>
+</header>
+<div class="cols">
+<nav id="side" aria-label="Site"></nav>
+<main>
+  <h1>Bus Layout &amp; Hand Calcs</h1>
+  <p class="meta">27.6 kV retrofit · S&amp;C Electric</p>
+  <p>The 150 kV impulse rating (BIL) sets the air gap needed between phases and to ground. On this job the enclosure width was fixed by the old unit, so phase pitch was set at 381 mm and the missing gap was made up with insulation. Click any part of the drawing to see why it is the way it is.</p>
+
+  <div class="sheet">
+    <div class="fig" id="fig"><svg id="bus" role="img" aria-label="Switch bay cross-section: three covered copper phases at 381 mm centres in a 1651 mm steel enclosure"></svg></div>
+    <div class="notes" aria-live="polite">
+      <div class="meta" style="margin:0">Click a part of the drawing</div>
+      <div class="chips" id="parts"></div>
+      <h3 id="pt"></h3>
+      <p id="pd" style="margin:0"></p>
+      <p id="px" class="meta" style="margin:0"></p>
+    </div>
+  </div>
+  <p class="meta">Pitch and wall distances from the released drawings; bar and support sizes drawn schematically.</p>
+
+  <h2>Three numbers I checked before any simulation</h2>
+  <p>The defaults below are the project values. The 50 K temperature rise and 45° sling angle are my assumptions for the check. Move a slider to see the result and the worked equation change.</p>
+  <div class="calcs">
+    <div class="calc">
+      <h3>Fault force between phases</h3>
+      <div class="res" id="r1"></div>
+      <div class="ctl"><label for="i1">Symmetrical fault current <output id="o1"></output></label><input type="range" id="i1" min="5" max="40" step="0.5" value="17.5"></div>
+      <div class="ctl"><label for="d1">Phase spacing <output id="o2"></output></label><input type="range" id="d1" min="150" max="600" step="1" value="381"></div>
+      <div class="sum" id="s1"></div>
+      <p class="meta" style="margin:0">Sizes the bus supports.</p>
+    </div>
+    <div class="calc">
+      <h3>Thermal expansion of the bus</h3>
+      <div class="res" id="r2"></div>
+      <div class="ctl"><label for="l2">Bus length <output id="o3"></output></label><input type="range" id="l2" min="0.2" max="3" step="0.1" value="1"></div>
+      <div class="ctl"><label for="t2">Temperature rise <output id="o4"></output></label><input type="range" id="t2" min="10" max="90" step="5" value="50"></div>
+      <div class="ctl"><label for="m2">Conductor</label><select id="m2"><option value="17">Copper (α 17×10⁻⁶/K)</option><option value="23">Aluminium (α 23×10⁻⁶/K)</option></select></div>
+      <div class="sum" id="s2"></div>
+      <p class="meta" style="margin:0">A rigid bar pushes this into the bushing, so the link is flexible.</p>
+    </div>
+    <div class="calc">
+      <h3>Load per lifting eye</h3>
+      <div class="res" id="r3"></div>
+      <div class="ctl"><label for="w3">Shipping mass <output id="o5"></output></label><input type="range" id="w3" min="500" max="5000" step="1" value="2314"></div>
+      <div class="ctl"><label for="a3">Sling angle from vertical <output id="o6"></output></label><input type="range" id="a3" min="0" max="60" step="1" value="45"></div>
+      <div class="sum" id="s3"></div>
+      <p class="meta" style="margin:0">Sets the rigging note and roof reinforcement.</p>
+    </div>
+  </div>
+  <p><button class="btn" id="reset">Reset to project values</button></p>
+</main>
+</div>
+<footer>© 2026 Daniel Ebere</footer>
+</div>
+<script src="site.js"></script>
+</body>
+</html>
