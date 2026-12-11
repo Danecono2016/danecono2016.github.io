@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ripe or Rotten? Fruit Detection with DenseNet121</title>
+<meta name="description" content="A DenseNet121 convolutional neural network that sorts photos of apples and tomatoes into ripe or rotten. 73.8% test accuracy across four classes; most errors were rotten tomatoes labelled as ripe apples.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE academic project page, same template as heat-shield/
+   IDEA a course project page: centred title, authors, link buttons, teaser, abstract, method, results, lessons, how to run
+   PICTURE the notebook's own figures: training samples, learning curves, confusion matrix, test predictions
+   COLOUR white ground, near-black ink, grey rules, dark rounded buttons, one coral accent for the weakest class
+   TYPE Google Sans where installed, Noto Sans otherwise
+   LAYOUT 960px centred column; phones stack every grid to one or two columns */
+:root{color-scheme:light;--ink:#363636;--head:#222;--soft:#6b6b6b;--rule:#d6dbdf;--light:#f5f5f5;--btn:#363636;--hot:#d0705e;--blue:#4a6fa5}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:#fff;color:var(--ink);font:16px/1.6 "Noto Sans",Arial,sans-serif;overflow-x:clip}
+a{color:#3273dc}
+a:hover{color:#363636}
+a:focus-visible,button:focus-visible{outline:2px solid #3273dc;outline-offset:2px}
+.wrap{max-width:960px;margin:0 auto;padding:0 max(4vw,16px)}
+.hero{padding:56px 0 28px;text-align:center}
+h1{font-family:"Google Sans","Noto Sans",sans-serif;font-size:clamp(30px,4.4vw,44px);line-height:1.15;color:var(--head);font-weight:600;margin:0 0 14px;text-wrap:balance}
+.venue{font-size:20px;color:var(--soft);margin:0 0 16px}
+.authors{font-size:19px;margin:0 0 4px}
+.authors span{display:inline-block;margin:0 10px}
+.affil{font-size:16px;color:var(--soft)}
+.affil span{display:inline-block;margin:0 10px}
+.links{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin:22px 0 0}
+.btn{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 20px;border-radius:999px;background:var(--btn);color:#fff!important;text-decoration:none;font-size:16px}
+.btn:hover{background:#111}
+.btn svg{width:18px;height:18px;fill:currentColor}
+.hr{height:1px;background:var(--rule);margin:44px 0}
+section{scroll-margin-top:16px}
+h2{font-family:"Google Sans","Noto Sans",sans-serif;font-size:28px;color:var(--head);text-align:center;margin:0 0 18px;font-weight:600}
+h3{font-size:19px;color:var(--head);margin:28px 0 10px}
+p{margin:0 0 14px}
+.just{text-align:justify;hyphens:auto}
+.cap{font-size:15px;color:var(--soft);margin:10px 0 0;text-align:center}
+.cap b{color:var(--ink)}
+.light{background:var(--light);padding:28px 0;margin-top:28px}
+.flow{display:flex;flex-wrap:wrap;align-items:stretch;justify-content:center;gap:0}
+.flow div{flex:1 1 110px;background:#fff;border:1px solid var(--rule);border-radius:6px;padding:10px 8px;text-align:center;font-size:14px;line-height:1.35;position:relative;margin:6px 14px 6px 0}
+.flow div:not(:last-child)::after{content:"";position:absolute;right:-13px;top:50%;border:6px solid transparent;border-left:7px solid #999;transform:translateY(-50%)}
+.flow b{display:block;font-size:15px;color:var(--head)}
+.flow .end{border-color:var(--hot)}
+.facts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:18px 0 0}
+.facts div{text-align:center;padding:12px 6px;border:1px solid var(--rule);border-radius:6px}
+.facts b{display:block;font-size:26px;color:var(--head);line-height:1.15;white-space:nowrap}
+.facts span{font-size:14px;color:var(--soft)}
+.two{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:28px;align-items:start}
+.bars{display:grid;gap:9px}
+.bar{display:grid;grid-template-columns:5.6em minmax(0,1fr) 3.2em;gap:10px;align-items:center;font-size:15px}
+.bar .tr{height:20px;background:#eceff2;border-radius:3px;overflow:hidden}
+.bar .fl{height:100%;background:#9aa9bd}
+.bar.best .fl{background:var(--hot)}
+.bar.best{font-weight:700}
+.bar em{font-style:normal;text-align:right;font-variant-numeric:tabular-nums}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{padding:7px 10px;border-bottom:1px solid var(--rule);text-align:left}
+th{color:var(--head);font-weight:600;border-bottom:2px solid #bbb}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+tr.best td{font-weight:700}
+.wide{margin:0}.wide img{display:block;width:100%;height:auto;border-radius:4px}
+.zoom{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:12px}
+.zoom figure{margin:0}.zoom img{display:block;width:100%;height:auto;border-radius:4px}
+.zoom figcaption{font-size:14px;padding:5px 2px 0}
+pre{background:var(--light);border-radius:6px;padding:14px 16px;overflow-x:auto;font:14px/1.5 Consolas,Menlo,monospace;margin:0 0 14px}
+footer{text-align:center;font-size:14px;color:var(--soft);padding:36px 0 48px;background:var(--light);margin-top:44px}
+
+.wide{margin:0 auto;max-width:760px}
+.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.pair figure{margin:0}.pair img{display:block;width:100%;height:auto;border-radius:4px}
+.pair figcaption{font-size:14px;color:var(--soft);padding:5px 2px 0;text-align:center}
+code{font:14px Consolas,Menlo,monospace;background:var(--light);padding:1px 5px;border-radius:3px}
+pre code{background:none;padding:0}
+.bar{grid-template-columns:8.6em minmax(0,1fr) 3.2em}
+ul.tidy{margin:0 0 14px;padding-left:22px}ul.tidy li{margin:0 0 6px}
+@media(max-width:760px){.two,.pair{grid-template-columns:minmax(0,1fr)}.facts{grid-template-columns:repeat(2,minmax(0,1fr))}.flow div{flex-basis:40%}.flow div::after{display:none}}
+@media(max-width:600px){.just{text-align:left}.flow{gap:8px}.flow div{margin:0}table{font-size:13px}th,td{padding:6px 5px}.authors{font-size:17px}}
+</style>
+</head>
+<body>
+
+<header class="hero">
+ <div class="wrap">
+  <h1>Ripe or Rotten? Classifying Apples and Tomatoes with a Convolutional Neural Network</h1>
+  <p class="venue">ENGTECH 4AI3 Artificial Intelligence · Group 13 course project · January 2025</p>
+  <p class="authors">
+   <span><a href="../index.html">Daniel Ebere</a></span>
+   <span>Muhammad Malik</span>
+   <span>Nisaanth Gunaratnam</span>
+   <span>Ali Rezaie</span>
+  </p>
+  <p class="affil"><span>McMaster University</span></p>
+  <nav class="links">
+   <a class="btn" href="https://github.com/Danecono2016/Fruit-Detection-"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0a8 8 0 0 0-2.53 15.59c.4.07.55-.17.55-.38v-1.33c-2.23.48-2.7-1.07-2.7-1.07-.36-.92-.89-1.17-.89-1.17-.73-.5.06-.49.06-.49.8.06 1.23.83 1.23.83.72 1.22 1.87.87 2.33.67.07-.52.28-.87.5-1.07-1.78-.2-3.65-.89-3.65-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.6 7.6 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.28.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48v2.2c0 .21.15.46.55.38A8 8 0 0 0 8 0z"/></svg>Code</a>
+   <a class="btn" href="https://github.com/Danecono2016/Fruit-Detection-/blob/main/Final%20Report%20(1).docx"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 1h7l3 3v11H3zm6 1v3h3M5 8h6v1H5zm0 2h6v1H5zm0 2h4v1H5z"/></svg>Report</a>
+   <a class="btn" href="#results"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1 14h14v1H1zM2 9h2.5v4H2zm4-4h2.5v8H6zm4-3h2.5v11H10z"/></svg>Results</a>
+   <a class="btn" href="#run"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2l10 6-10 6z"/></svg>Run it</a>
+  </nav>
+ </div>
+</header>
+
+<div class="wrap">
+ <figure class="wide"><img src="static/training_images.webp" alt="A batch of twelve training images with their labels: green and red ripe apples, apples with brown rotten patches, and a pair of rotten tomatoes; several images are rotated or shifted by the data generator, leaving black corners" width="1182" height="1054"></figure>
+ <p class="cap"><b>One batch of training images</b>, as the notebook loads them at 240 × 240 pixels with their class labels.</p>
+</div>
+
+<div class="light">
+ <div class="wrap">
+  <h2>Abstract</h2>
+  <p class="just">Sorting produce by hand is slow and inconsistent: one tired worker misses a rotting tomato that spoils the rest of the crate. A camera and a trained model can grade every piece the same way, all day. This project tests how well a standard convolutional neural network does that on a mixed dataset of two fruits. A DenseNet121 network, trained in Google Colab on about 10,000 labelled photos, sorts each image into one of four classes: ripe apples, rotten apples, ripe tomatoes and rotten tomatoes. On a separate test folder of 958 images it reached <b>73.8% accuracy</b>. It recognised ripe fruit and rotten apples well, but labelled most rotten tomatoes as something else, usually as ripe apples, which points to clear next steps in data and validation.</p>
+  <div class="facts">
+   <div><b>4</b><span>classes</span></div>
+   <div><b>10,008</b><span>training images</span></div>
+   <div><b>958</b><span>test images</span></div>
+   <div><b>73.8%</b><span>test accuracy</span></div>
+  </div>
+ </div>
+</div>
+
+<div class="wrap">
+ <section id="method">
+  <div class="hr"></div>
+  <h2>Method</h2>
+  <div class="flow">
+   <div><b>Dataset</b>Kaggle <i>danniee/foodclass</i>, train and test folders</div>
+   <div><b>Pre-processing</b>resize to 240 × 240, scale pixels to 0–1</div>
+   <div><b>DenseNet121</b>121 layers, 4-class softmax output</div>
+   <div><b>Training</b>Adam, categorical cross-entropy, 10 epochs, batch 32</div>
+   <div class="end"><b>Evaluation</b>958 test images, confusion matrix</div>
+  </div>
+  <p class="cap">The whole pipeline runs in one Colab notebook. The trained network is saved as <code>model.h5</code>.</p>
+
+  <h3>Data</h3>
+  <p>The group collected images of ripe and rotten apples and tomatoes and uploaded them to Kaggle as the <a href="https://www.kaggle.com/datasets/danniee/foodclass">foodclass</a> dataset (about 1 GB). The notebook downloads it through the Kaggle API into two folders, <code>train</code> (10,008 images) and <code>test</code> (958 images), each with one subfolder per class. Keras <code>ImageDataGenerator</code> reads them with <code>flow_from_directory</code>, resizes every image to 240 × 240 and rescales pixel values to the range 0 to 1.</p>
+
+  <h3>Model</h3>
+  <p>DenseNet121 connects every layer to every later layer inside each dense block. That reuses features and keeps gradients strong, which helps a deep network learn from a modest dataset. The final notebook builds it with <code>weights=None</code> and a four-class output, so the network is trained from scratch on the fruit images rather than starting from ImageNet weights. It is compiled with the Adam optimiser, categorical cross-entropy loss and accuracy as the metric, then trained for 10 epochs of 312 batches.</p>
+ </section>
+
+ <section id="results">
+  <div class="hr"></div>
+  <h2>Results</h2>
+  <h3>Learning curves</h3>
+  <div class="pair">
+   <figure><img src="static/accuracy.webp" alt="Accuracy per epoch: training accuracy stays near 0.98 throughout; validation accuracy swings between 0.29 and 1.0 and ends at 0.78" width="567" height="455" loading="lazy"><figcaption>Accuracy per epoch</figcaption></figure>
+   <figure><img src="static/loss.webp" alt="Loss per epoch: training loss stays low; validation loss spikes at epoch 3 and is unstable" width="562" height="455" loading="lazy"><figcaption>Loss per epoch</figcaption></figure>
+  </div>
+  <p class="cap">Training accuracy held between 97% and 99% from the first epoch. Validation accuracy swung from 29% to 100% and ended at 77.7%. The validation set was only 94 images, so a few changed predictions move it a lot, and the gap to training accuracy is a sign of overfitting.</p>
+
+  <div class="two" style="margin-top:28px">
+   <div>
+    <h3 style="margin-top:0">Confusion matrix on the test set</h3>
+    <img src="static/confusion_matrix.webp" alt="Confusion matrix of true against predicted labels. Rotten tomatoes: 70 correct, 40 predicted rotten apples, 149 ripe apples, 35 ripe tomatoes. Rotten apples: 164 correct, 20 ripe apples. Ripe apples: 227 correct. Ripe tomatoes: 246 correct, 7 ripe apples." width="890" height="798" loading="lazy" style="display:block;width:100%;height:auto">
+   </div>
+   <div>
+    <h3 style="margin-top:0">Recall by class</h3>
+    <p class="cap" style="text-align:left;margin:0 0 10px">Share of each class's test images the model labelled correctly.</p>
+    <div class="bars">
+     <div class="bar"><span>Ripe apples</span><div class="tr"><div class="fl" style="width:100%"></div></div><em>100%</em></div>
+     <div class="bar"><span>Ripe tomatoes</span><div class="tr"><div class="fl" style="width:97%"></div></div><em>97%</em></div>
+     <div class="bar"><span>Rotten apples</span><div class="tr"><div class="fl" style="width:89%"></div></div><em>89%</em></div>
+     <div class="bar best"><span>Rotten tomatoes</span><div class="tr"><div class="fl" style="width:24%"></div></div><em>24%</em></div>
+    </div>
+    <p style="margin-top:18px">Every ripe apple was found, but the model also put 176 images from other classes into that class, 149 of them rotten tomatoes. Grouped only into ripe or rotten, as the notebook's prediction cell reports it, 754 of the 958 test images (78.7%) were sorted correctly.</p>
+   </div>
+  </div>
+
+  <h3>Per-class scores</h3>
+  <div class="scroll"><table>
+   <thead><tr><th>Class</th><th class="n">Precision</th><th class="n">Recall</th><th class="n">F1</th><th class="n">Test images</th></tr></thead>
+   <tbody>
+    <tr><td>Ripe apples</td><td class="n">0.56</td><td class="n">1.00</td><td class="n">0.72</td><td class="n">227</td></tr>
+    <tr><td>Ripe tomatoes</td><td class="n">0.88</td><td class="n">0.97</td><td class="n">0.92</td><td class="n">253</td></tr>
+    <tr><td>Rotten apples</td><td class="n">0.80</td><td class="n">0.89</td><td class="n">0.85</td><td class="n">184</td></tr>
+    <tr><td>Rotten tomatoes</td><td class="n">1.00</td><td class="n">0.24</td><td class="n">0.38</td><td class="n">294</td></tr>
+    <tr class="best"><td>All classes</td><td class="n">0.83</td><td class="n">0.74</td><td class="n">0.69</td><td class="n">958</td></tr>
+   </tbody>
+  </table></div>
+  <p class="cap" style="text-align:left">From scikit-learn's classification report in the notebook. The last row is weighted by class size; overall accuracy is 0.74.</p>
+
+  <h3>Predictions on test images</h3>
+  <figure class="wide"><img src="static/test_predictions.webp" alt="Twelve test images with the model's predicted label above each. Several cut or damaged tomatoes and a green tomato are labelled ripe apples; a rotten apple, groups of red tomatoes and a green apple are labelled correctly" width="950" height="877" loading="lazy"></figure>
+  <p class="cap">The label above each image is the model's prediction. Rotten and cut tomatoes, small fruit on a large blank background, and a green tomato are called <i>ripe apples</i>, the same mistake the confusion matrix shows.</p>
+ </section>
+
+ <section id="lessons">
+  <div class="hr"></div>
+  <h2>What I would improve</h2>
+  <ul class="tidy">
+   <li><b>Start from pretrained weights.</b> Load DenseNet121 with ImageNet weights and fine-tune the top blocks, instead of training all 121 layers from scratch on 10,000 images.</li>
+   <li><b>Use a proper validation set.</b> The 94 validation images came from the test folder. A validation split from the training folder would keep the test set unseen and give steadier curves.</li>
+   <li><b>Fix the rotten tomato class.</b> Add more rotten tomato photos, especially cut fruit and small fruit on plain backgrounds, and use augmentation (crops, zoom, lighting) so background size is not a clue.</li>
+   <li><b>Stop on validation loss.</b> Early stopping and checkpointing on validation loss would keep the best epoch (epoch 7 reached 100% validation accuracy) rather than the last one.</li>
+  </ul>
+ </section>
+
+ <section id="run">
+  <div class="hr"></div>
+  <h2>Run it</h2>
+  <p>The notebook is written for Google Colab. Open <code>Food_Class_Gp_13_Danumuli.ipynb</code>, upload your own Kaggle API token (<code>kaggle.json</code>) when asked, and run the cells in order. Training saves <code>model.h5</code>. To classify your own photo with the trained model:</p>
+  <pre><code>import numpy as np
+import tensorflow as tf
+from tensorflow.keras.preprocessing import image
+
+classes = ["rottentomatoes", "rottenapples", "ripeapples", "ripetomatoes"]  # order used in training
+model = tf.keras.models.load_model("model.h5")
+
+img = image.load_img("my_tomato.jpg", target_size=(240, 240))
+x = np.expand_dims(image.img_to_array(img) / 255.0, 0)
+probs = model.predict(x)[0]
+print(classes[int(np.argmax(probs))], f"{probs.max():.2f}")</code></pre>
+  <p><b>Tools:</b> Python, TensorFlow / Keras, DenseNet121, scikit-learn, Google Colab, Kaggle API.</p>
+ </section>
+</div>
+
+<footer>
+ <div class="wrap">
+  <p><a href="../index.html">Daniel Ebere</a> · <a href="../projects.html">All projects</a> · <a href="https://github.com/Danecono2016/Fruit-Detection-">Code on GitHub</a></p>
+  <p style="margin:0">Figures are the outputs of the project notebook. Page layout follows the academic project page style of <a href="https://nerfies.github.io/">Nerfies</a>.</p>
+ </div>
+</footer>
+</body>
+</html>
