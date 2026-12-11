@@ -81,6 +81,7 @@ footer{margin-top:28px;font-size:14px;color:var(--soft)}
 @media(max-width:760px){.top,.two{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:600px){.repo{grid-template-columns:minmax(0,1fr);gap:6px}.repo .when b{display:inline;margin-right:8px}.files td:first-child{white-space:normal;overflow-wrap:anywhere}}
 .shot{display:block;width:100%;max-width:690px;height:auto;margin:10px 0 4px;border:1px solid #2c3249;background:#fff}
+.cap{font-size:13px;color:var(--soft);margin:0 0 8px}
 </style>
 </head>
 <body>
@@ -127,9 +128,10 @@ const repos=[
   sum:"Automated visual inspection of stamped automotive heat shields, built with Ascension Automation Solutions. The repository holds a ready-to-run inspection station that gives each part an OK, NG or REIMAGE verdict for the PLC and ERP, the YOLOv8s training settings, and PyTorch classifier experiments.",
   page:"heat-shield/",tags:["YOLOv8s","Ultralytics","CLAHE + tiling","OpenCV","PyTorch","DINOv2","PLC / ERP output"],feat:true},
  {id:"dhw-analytics",name:"Hot water system analytics (SEP 6DA3)",lbl:"Hot water analytics",anchor:"end",ext:1,cat:"course",lang:"Python",kb:0,start:"2025-12-05",end:"2025-12-05",
-  img:"images/work/dhw-node-red-dashboard.gif",imgAlt:"Node-RED dashboard showing real-time actual and predicted water temperature, gauges, a prescriptive alert and an hourly comparison chart",
+  img:"images/work/dhw-node-red-dashboard.gif",imgAlt:"Node-RED dashboard showing real-time actual and predicted water temperature, gauges, a prescriptive alert and an hourly comparison chart",imgCap:"Node-RED live dashboard",
+  img2:"images/work/dhw-grafana-dashboard.jpg",img2Alt:"Grafana dashboard reading from InfluxDB: actual versus predicted tempered temperature, the temperature delta, mean and max delta, alert severity timeline, current alert state and recent alert gauges",img2Cap:"Grafana analytics (InfluxDB)",
   sum:"Predictive and prescriptive analytics for a condominium's domestic hot water system, a Group 3 final project at McMaster University. Three weeks of sensor data were replayed through Node-RED as live IoT messages. A Python regression model predicted the tempered water temperature, and a prescriptive layer recommended hot-water flow changes to hold a 49 °C target. My part was the deviation and prescriptive analysis: comparing predicted and actual temperatures and turning the gap into alerts and flow recommendations on the dashboard.",
-  tags:["Python","scikit-learn","Linear regression","Node-RED","PubNub","InfluxDB","Group project"]},
+  tags:["Python","scikit-learn","Linear regression","Node-RED","PubNub","InfluxDB","Grafana","Group project"]},
  {id:"Fruit-Detection-",name:"Fruit-Detection-",cat:"vision",lang:"Jupyter Notebook",kb:3105,start:"2025-01-28",end:"2025-01-28",
   sum:"Fruit detection using convolutional neural networks. A DenseNet121 transfer-learning model trained in Google Colab sorts images into four classes: ripe apples, rotten apples, ripe tomatoes and rotten tomatoes. The notebook also lets you upload your own photos and see the predicted class and confidence. Group 13 course project, with a final report.",
   tags:["TensorFlow / Keras","CNN","Binary cross-entropy","Kaggle dataset","Google Colab"],
@@ -193,7 +195,7 @@ document.getElementById("list").innerHTML=repos.map(r=>{
   <div>
    <h2><a href="${url}">${esc(r.name)}</a></h2>
    <div class="meta"><i><span class="dot" style="background:${LANG[r.lang]}"></span>${esc(r.lang)}</i>${r.ext?"<i>McMaster course project</i>":`<i>${r.kb>=1024?(r.kb/1024).toFixed(1)+" MB":r.kb+" KB"}</i>`}${r.link?`<i><a href="${esc(r.link)}">Live site</a></i>`:""}${r.page?`<i><a href="${esc(r.page)}"><b>Project page</b></a></i>`:""}${r.ext?"":`<i><a href="${url}">Source</a></i>`}</div>
-   ${r.img?`<a href="${esc(r.img)}"><img class="shot" src="${esc(r.img)}" alt="${esc(r.imgAlt)}" loading="lazy"></a>`:""}<p>${esc(r.sum)}</p>${r.extra?`<p>${esc(r.extra)}</p>`:""}
+   ${r.img?`<a href="${esc(r.img)}"><img class="shot" src="${esc(r.img)}" alt="${esc(r.imgAlt)}" loading="lazy"></a>${r.imgCap?`<div class="cap">${esc(r.imgCap)}</div>`:""}`:""}${r.img2?`<a href="${esc(r.img2)}"><img class="shot" src="${esc(r.img2)}" alt="${esc(r.img2Alt)}" loading="lazy"></a>${r.img2Cap?`<div class="cap">${esc(r.img2Cap)}</div>`:""}`:""}<p>${esc(r.sum)}</p>${r.extra?`<p>${esc(r.extra)}</p>`:""}
    <ul class="tags">${r.tags.map(t=>`<li>${esc(t)}</li>`).join("")}</ul>
    ${r.feat?feat():""}
   </div></article>`}).join("");
