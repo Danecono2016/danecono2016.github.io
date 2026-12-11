@@ -1,9 +1,7 @@
 /* Switchgear project pages: shared script.
    1. NAV builds the [bracketed] menu at the top of each sub-page. To add a page: make a copy of any .html page,
       change its text, then add a line here. Sub-pages go in the third slot.
-   2. ART draws the line drawings used in figures: <div class="art" data-art="genset"></div>.
-      To use a photo instead, replace that div with <img src="images/your-photo.jpg" alt="...">.
-   3. The interactive bus drawing, calculators and steps run only on pages that contain them. */
+   2. The interactive bus drawing, calculators and steps run only on pages that contain them. */
 {
 const NAV=[
  ['../','Home'],
@@ -26,21 +24,7 @@ if(side){
  side.innerHTML=html;
 }
 
-const S=(vb,inner)=>`<svg viewBox="${vb}" preserveAspectRatio="xMidYMid meet" aria-hidden="true">${inner}</svg>`;
 const L='stroke="var(--line)" stroke-width="2"';
-const ART={
- gear:()=>S('0 0 240 200',`<ellipse cx="120" cy="188" rx="96" ry="6" fill="var(--st2)"/><path d="M52 30h136l8-10H44z" fill="var(--st2)" ${L}/><rect x="56" y="30" width="128" height="152" fill="var(--st)" ${L}/><rect x="64" y="40" width="54" height="134" fill="#fff" ${L}/><rect x="122" y="40" width="54" height="134" fill="#fff" ${L}/>${[0,1,2,3].map(i=>`<line x1="72" y1="${52+i*7}" x2="110" y2="${52+i*7}" ${L}/><line x1="130" y1="${52+i*7}" x2="168" y2="${52+i*7}" ${L}/>`).join('')}<circle cx="112" cy="110" r="4" fill="var(--cu)"/><rect x="108" y="116" width="8" height="10" fill="var(--cu)"/><circle cx="128" cy="110" r="4" fill="var(--cu)"/><rect x="72" y="140" width="38" height="22" fill="var(--cu2)" stroke="var(--cu)"/><rect x="50" y="180" width="140" height="6" fill="var(--line)"/>`),
- bus:()=>S('0 0 240 180',`<rect x="30" y="20" width="180" height="140" fill="#fff" ${L}/>${[66,120,174].map(x=>`<rect x="${x-9}" y="36" width="18" height="108" rx="9" fill="var(--cu)"/>`).join('')}<rect x="44" y="62" width="152" height="9" rx="2" fill="var(--st2)"/><rect x="44" y="110" width="152" height="9" rx="2" fill="var(--st2)"/><path d="M66 12h54" stroke="var(--cu)" stroke-width="2"/><text x="93" y="10" font-size="9" text-anchor="middle" font-family="monospace">381</text>`),
- flange:()=>S('0 0 240 180',`<rect x="30" y="24" width="180" height="132" fill="var(--st)" ${L}/><rect x="62" y="56" width="116" height="68" fill="#fff" ${L}/>${Array.from({length:6},(_,i)=>`<rect x="${44+i*30}" y="34" width="6" height="12" rx="3" fill="var(--line)"/><rect x="${44+i*30}" y="134" width="6" height="12" rx="3" fill="var(--line)"/>`).join('')}${[86,120,154].map(x=>`<path d="M${x} 60 q8 16 0 30 q-8 14 0 30" fill="none" stroke="var(--cu)" stroke-width="5"/>`).join('')}`),
- genset:()=>S('0 0 240 180',`<ellipse cx="120" cy="156" rx="104" ry="6" fill="var(--st2)"/><rect x="18" y="60" width="204" height="92" fill="var(--st)" ${L}/><path d="M196 60v-30h12v30" fill="var(--st2)" ${L}/><path d="M202 24q6-10 0-16" fill="none" stroke="#777" stroke-width="2"/>${Array.from({length:7},(_,i)=>`<line x1="30" y1="${74+i*9}" x2="74" y2="${74+i*9}" ${L}/>`).join('')}<rect x="92" y="70" width="44" height="74" fill="#fff" ${L}/><rect x="146" y="70" width="44" height="74" fill="#fff" ${L}/><circle cx="130" cy="108" r="3" fill="var(--cu)"/><circle cx="152" cy="108" r="3" fill="var(--cu)"/>`),
- plan:()=>S('0 0 240 180',`<rect x="14" y="24" width="212" height="132" fill="#fff" ${L}/>${[[24,40,44,100,'Rad'],[74,40,74,60,'Engine'],[74,106,74,40,'Alt'],[154,40,30,56,'Fuel'],[154,102,30,44,'Batt'],[190,40,26,106,'HVAC']].map(([x,y,w,h,t])=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${t==='Engine'||t==='Alt'?'var(--cu2)':'var(--st)'}" stroke="var(--line)"/><text x="${x+w/2}" y="${y+h/2+4}" font-size="10" text-anchor="middle" font-family="monospace">${t}</text>`).join('')}`),
- beam:()=>S('0 0 240 180',`<path d="M30 130l10-14h-20z" fill="var(--st2)" ${L}/><path d="M210 130l10-14h-20z" fill="var(--st2)" ${L}/><rect x="24" y="100" width="192" height="16" fill="var(--st)" ${L}/><path d="M30 116 Q120 150 210 116" fill="none" stroke="var(--cu)" stroke-width="2" stroke-dasharray="6 4"/>${[70,120,170].map(x=>`<path d="M${x} 50v40" stroke="var(--line)" stroke-width="2"/><path d="M${x-6} 82l6 10 6-10z" fill="var(--line)"/>`).join('')}`),
- lift:()=>S('0 0 240 180',`<ellipse cx="120" cy="166" rx="92" ry="5" fill="var(--st2)"/><rect x="40" y="40" width="160" height="14" fill="var(--st)" ${L}/><path d="M52 40v-18M188 40v-18M52 26h136" stroke="var(--line)" stroke-width="2" fill="none"/><path d="M60 54L180 140M180 54L60 140" stroke="var(--cu)" stroke-width="7"/><circle cx="120" cy="97" r="5" fill="#fff" ${L}/><rect x="40" y="140" width="160" height="12" fill="var(--st)" ${L}/><circle cx="60" cy="158" r="6" fill="var(--line)"/><circle cx="180" cy="158" r="6" fill="var(--line)"/><path d="M128 86l26-18" stroke="var(--line)" stroke-width="6"/>`),
- cost:()=>S('0 0 240 180',`<line x1="30" y1="150" x2="210" y2="150" ${L}/><rect x="58" y="40" width="48" height="110" fill="var(--st2)"/><rect x="134" y="53" width="48" height="97" fill="var(--cu)"/><g font-family="monospace" text-anchor="middle"><text x="82" y="32" font-size="13">100</text><text x="158" y="45" font-size="13">88</text><text x="82" y="168" font-size="11">before</text><text x="158" y="168" font-size="11">after</text></g>`),
- tube:()=>S('0 0 240 180',`<rect x="34" y="40" width="172" height="100" fill="#fff" ${L}/><path d="M34 40l20-20h172l-20 20M206 140l20-20V20" fill="var(--st)" ${L}/>${[70,120,170].map(x=>`<line x1="${x}" y1="40" x2="${x}" y2="140" stroke="var(--rule)"/>`).join('')}<path d="M34 156h172M34 151v10M206 151v10" stroke="var(--cu)" stroke-width="1.5"/><text x="120" y="174" font-size="11" text-anchor="middle" font-family="monospace">±0.5 mm</text>`),
- grad:()=>S('0 0 240 180',`<path d="M120 40l90 34-90 34-90-34z" fill="var(--title,#3f4549)"/><path d="M66 88v36q54 26 108 0V88l-54 20z" fill="var(--st2)" ${L}/><path d="M210 74v52" stroke="var(--cu)" stroke-width="3"/><circle cx="210" cy="130" r="6" fill="var(--cu)"/>`)
-};
-document.querySelectorAll('[data-art]').forEach(el=>{const f=ART[el.dataset.art];if(f)el.innerHTML=f()});
 
 /* interactive bus drawing (bus-layout.html) */
 const fig=$('fig');
