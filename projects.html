@@ -205,7 +205,7 @@ document.getElementById("list").innerHTML=repos.map(r=>{
   <div class="when"><b>${esc(d(r.end).getFullYear())}</b>${esc(span)}</div>
   <div>
    <h2><a href="${url}">${esc(r.name)}</a></h2>
-   <div class="meta"><i><span class="dot" style="background:${LANG[r.lang]}"></span>${esc(r.lang)}</i>${r.ext?"<i>McMaster course project</i>":`<i>${r.kb>=1024?(r.kb/1024).toFixed(1)+" MB":r.kb+" KB"}</i>`}${r.link?`<i><a href="${esc(r.link)}">Live site</a></i>`:""}${r.page?`<i><a href="${esc(r.page)}"><b>Project page</b></a></i>`:""}${r.ext?"":`<i><a href="${url}">Source</a></i>`}</div>
+   <div class="meta"><i><span class="dot" style="background:${LANG[r.lang]}"></span>${esc(r.lang)}</i>${r.ext?"<i>McMaster course project</i>":`<i>${r.kb>=1024?(r.kb/1024).toFixed(1)+" MB":r.kb+" KB"}</i>`}${r.link?`<i><a href="${esc(r.link)}">Live site</a></i>`:""}${r.page?`<i><a href="${esc(r.page)}"><b>Project page</b></a></i>`:""}${r.ext?"":`<i><a href="${url}">Unofficial code</a></i>`}</div>
    ${r.img?`<a href="${esc(r.img)}"><img class="shot" src="${esc(r.img)}" alt="${esc(r.imgAlt)}" loading="lazy"></a>${r.imgCap?`<div class="cap">${esc(r.imgCap)}</div>`:""}`:""}${r.img2?`<a href="${esc(r.img2)}"><img class="shot" src="${esc(r.img2)}" alt="${esc(r.img2Alt)}" loading="lazy"></a>${r.img2Cap?`<div class="cap">${esc(r.img2Cap)}</div>`:""}`:""}<p>${esc(r.sum)}</p>${r.extra?`<p>${esc(r.extra)}</p>`:""}
    <ul class="tags">${r.tags.map(t=>`<li>${esc(t)}</li>`).join("")}</ul>
    ${r.feat?feat():""}
