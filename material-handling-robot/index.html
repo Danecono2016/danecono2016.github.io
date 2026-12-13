@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Automated Robotic Material Handling Vehicle</title>
+<meta name="description" content="An autonomous delivery robot that checks an object's colour with an ESP32-S3 camera, grips it, follows a taped route with IR sensors, turns 180° with IMU feedback and returns. SEP 780 Advanced Robotics, McMaster University, December 2025.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE academic project page, same template as fruit-detection/ and heat-shield/
+   IDEA a robotics course project page: title, authors, buttons, demo video with chapters, abstract, components, software, lessons
+   PICTURE the team's own demo video and stills, plus the slide diagrams
+   COLOUR white ground, near-black ink, grey rules, dark rounded buttons, coral accent
+   TYPE Google Sans where installed, Noto Sans otherwise
+   LAYOUT 960px centred column; phones stack every grid to one or two columns */
+:root{color-scheme:light;--ink:#363636;--head:#222;--soft:#6b6b6b;--rule:#d6dbdf;--light:#f5f5f5;--btn:#363636;--hot:#d0705e}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:#fff;color:var(--ink);font:16px/1.6 "Noto Sans",Arial,sans-serif;overflow-x:clip}
+a{color:#3273dc}
+a:hover{color:#363636}
+a:focus-visible,button:focus-visible{outline:2px solid #3273dc;outline-offset:2px}
+.wrap{max-width:960px;margin:0 auto;padding:0 max(4vw,16px)}
+.hero{padding:56px 0 28px;text-align:center}
+h1{font-family:"Google Sans","Noto Sans",sans-serif;font-size:clamp(30px,4.4vw,44px);line-height:1.15;color:var(--head);font-weight:600;margin:0 0 14px;text-wrap:balance}
+.venue{font-size:20px;color:var(--soft);margin:0 0 16px}
+.authors{font-size:19px;margin:0 0 4px}
+.authors span{display:inline-block;margin:0 10px}
+.affil{font-size:16px;color:var(--soft)}
+.links{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin:22px 0 0}
+.btn{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 20px;border-radius:999px;background:var(--btn);color:#fff!important;text-decoration:none;font-size:16px}
+.btn:hover{background:#111}
+.btn svg{width:18px;height:18px;fill:currentColor}
+.hr{height:1px;background:var(--rule);margin:44px 0}
+section{scroll-margin-top:16px}
+h2{font-family:"Google Sans","Noto Sans",sans-serif;font-size:28px;color:var(--head);text-align:center;margin:0 0 18px;font-weight:600}
+h3{font-size:19px;color:var(--head);margin:28px 0 10px}
+p{margin:0 0 14px}
+.just{text-align:justify;hyphens:auto}
+.cap{font-size:15px;color:var(--soft);margin:10px 0 0;text-align:center}
+.cap b{color:var(--ink)}
+.light{background:var(--light);padding:28px 0;margin-top:28px}
+.demo{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:28px;align-items:start;max-width:820px;margin:0 auto}
+.demo video{display:block;width:100%;height:auto;aspect-ratio:432/720;border-radius:8px;background:#111}
+.chap{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.chap button{display:grid;grid-template-columns:3.2em minmax(0,1fr);gap:10px;align-items:baseline;width:100%;min-height:44px;padding:8px 12px;border:1px solid var(--rule);border-radius:6px;background:#fff;font:inherit;font-size:15px;color:var(--ink);text-align:left;cursor:pointer}
+.chap button:hover{border-color:#999}
+.chap button[aria-current=true]{border-color:var(--hot);background:#fdf3f1}
+.chap em{font-style:normal;color:var(--soft);font-variant-numeric:tabular-nums}
+.chap b{color:var(--head)}
+.facts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:18px 0 0}
+.facts div{text-align:center;padding:12px 6px;border:1px solid var(--rule);border-radius:6px;background:#fff}
+.facts b{display:block;font-size:26px;color:var(--head);line-height:1.15;white-space:nowrap}
+.facts span{font-size:14px;color:var(--soft)}
+.flow{display:flex;flex-wrap:wrap;align-items:stretch;justify-content:center}
+.flow div{flex:1 1 100px;background:#fff;border:1px solid var(--rule);border-radius:6px;padding:10px 8px;text-align:center;font-size:14px;line-height:1.35;position:relative;margin:6px 14px 6px 0}
+.flow div:not(:last-child)::after{content:"";position:absolute;right:-13px;top:50%;border:6px solid transparent;border-left:7px solid #999;transform:translateY(-50%)}
+.flow b{display:block;font-size:13px;color:var(--head);font-family:Consolas,Menlo,monospace}
+.flow .end{border-color:var(--hot)}
+.comps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.comp{display:grid;grid-template-columns:120px minmax(0,1fr);gap:14px;border:1px solid var(--rule);border-radius:8px;padding:12px;align-items:start}
+.comp img{display:block;width:100%;height:auto;aspect-ratio:432/720;object-fit:cover;border-radius:4px;background:#eee}
+.comp h3{margin:0 0 4px;font-size:17px}
+.comp .tag{display:inline-block;font-size:12px;color:var(--soft);border:1px solid var(--rule);border-radius:999px;padding:0 8px;margin:0 0 6px}
+.comp p{font-size:15px;margin:0}
+.wide{margin:0 auto;max-width:760px}
+.wide img{display:block;width:100%;height:auto;border-radius:4px}
+.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.pair figure{margin:0}.pair img{display:block;width:100%;height:auto;border-radius:4px;border:1px solid var(--rule)}
+.pair figcaption{font-size:14px;color:var(--soft);padding:5px 2px 0;text-align:center}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;align-items:start}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{padding:7px 10px;border-bottom:1px solid var(--rule);text-align:left;vertical-align:top}
+th{color:var(--head);font-weight:600;border-bottom:2px solid #bbb}
+td.m{font-family:Consolas,Menlo,monospace;font-size:14px;white-space:nowrap}
+code{font:14px Consolas,Menlo,monospace;background:var(--light);padding:1px 5px;border-radius:3px}
+pre{background:var(--light);border-radius:6px;padding:14px 16px;overflow-x:auto;font:14px/1.5 Consolas,Menlo,monospace;margin:0 0 14px}
+pre code{background:none;padding:0}
+ul.tidy{margin:0 0 14px;padding-left:22px}ul.tidy li{margin:0 0 8px}
+footer{text-align:center;font-size:14px;color:var(--soft);padding:36px 0 48px;background:var(--light);margin-top:44px}
+@media(max-width:760px){.demo,.two,.pair,.comps{grid-template-columns:minmax(0,1fr)}.demo video{max-width:300px;margin:0 auto}.facts{grid-template-columns:repeat(2,minmax(0,1fr))}.flow div{flex-basis:40%}.flow div::after{display:none}}
+@media(max-width:600px){.just{text-align:left}.flow div{margin:4px}.comp{grid-template-columns:96px minmax(0,1fr)}table{font-size:13px}th,td{padding:6px 5px}td.m{white-space:normal}.authors{font-size:17px}}
+</style>
+</head>
+<body>
+
+<header class="hero">
+ <div class="wrap">
+  <h1>Automated Robotic Material Handling Vehicle</h1>
+  <p class="venue">SEP 780 Advanced Robotics · Group 12 course project · December 2025</p>
+  <p class="authors">
+   <span>Andrew Poyton</span>
+   <span><a href="../index.html">Daniel Ebere</a></span>
+   <span>Ami Shah</span>
+   <span>Leo Xu</span>
+  </p>
+  <p class="affil">McMaster University</p>
+  <nav class="links">
+   <a class="btn" href="https://github.com/Danecono2016/Material-Handling-Robot"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0a8 8 0 0 0-2.53 15.59c.4.07.55-.17.55-.38v-1.33c-2.23.48-2.7-1.07-2.7-1.07-.36-.92-.89-1.17-.89-1.17-.73-.5.06-.49.06-.49.8.06 1.23.83 1.23.83.72 1.22 1.87.87 2.33.67.07-.52.28-.87.5-1.07-1.78-.2-3.65-.89-3.65-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.6 7.6 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.28.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48v2.2c0 .21.15.46.55.38A8 8 0 0 0 8 0z"/></svg>Code</a>
+   <a class="btn" href="https://github.com/Danecono2016/Material-Handling-Robot/blob/main/docs/final_report.pdf"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 1h7l3 3v11H3zm6 1v3h3M5 8h6v1H5zm0 2h6v1H5zm0 2h4v1H5z"/></svg>Report</a>
+   <a class="btn" href="#demo"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2l10 6-10 6z"/></svg>Demo</a>
+   <a class="btn" href="#components"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 2h5v5H2zm7 0h5v5H9zM2 9h5v5H2zm7 0h5v5H9z"/></svg>Components</a>
+  </nav>
+ </div>
+</header>
+
+<div class="wrap">
+ <section id="demo">
+  <div class="demo">
+   <video id="vid" controls muted playsinline preload="metadata" poster="static/poster.jpg">
+    <source src="static/demo.mp4" type="video/mp4">
+    <a href="static/demo.mp4">Download the demo video (MP4, 1.4 MB)</a>
+   </video>
+   <div>
+    <h3 style="margin-top:0">Demo video</h3>
+    <p style="font-size:15px">The demo video from the final presentation, 41 seconds, no sound. Pick a step to jump to it.</p>
+    <ol class="chap" id="chap">
+     <li><button type="button" data-t="2"><em>0:02</em><span><b>Colour check.</b> A blue block is ignored; a red one starts the run.</span></button></li>
+     <li><button type="button" data-t="14"><em>0:14</em><span><b>Pick-up.</b> Ultrasonic ranging finds the block and the claw closes.</span></button></li>
+     <li><button type="button" data-t="18"><em>0:18</em><span><b>Line tracking.</b> IR sensors steer it through the curves.</span></button></li>
+     <li><button type="button" data-t="24"><em>0:24</em><span><b>Drop-off.</b> The thick tape stops the robot and the claw opens.</span></button></li>
+     <li><button type="button" data-t="27"><em>0:27</em><span><b>180° turn.</b> IMU yaw feedback turns it around.</span></button></li>
+     <li><button type="button" data-t="31"><em>0:31</em><span><b>Return.</b> It follows the line back to the pick-up station.</span></button></li>
+     <li><button type="button" data-t="36"><em>0:36</em><span><b>Repeat.</b> Ready for the next load.</span></button></li>
+    </ol>
+   </div>
+  </div>
+ </section>
+</div>
+
+<div class="light">
+ <div class="wrap">
+  <h2>Abstract</h2>
+  <p class="just">Warehouses and production lines move the same items between the same points all day. This project builds a small-scale version of that job: a robot that waits at a pick-up station, checks the colour of the object in front of it, picks up only the right one, carries it along a taped route to a drop-off station, turns around and comes back for the next load. The robot runs on an Arduino Uno with a mecanum-wheel base. An ESP32-S3 camera identifies the colour, a 4-channel IR sensor follows the line, an ultrasonic sensor positions the robot for the grip, and an MPU6050 IMU with a PD controller makes the 180° turn. Three state machines coordinate it all. After work on motor and servo interference, line-following stability and turn accuracy, the robot completed the full delivery cycle autonomously in the final demo.</p>
+  <div class="facts">
+   <div><b>4</b><span>sensors</span></div>
+   <div><b>3</b><span>state machines</span></div>
+   <div><b>80–100 mm</b><span>grip window</span></div>
+   <div><b>±3°</b><span>turn tolerance</span></div>
+  </div>
+ </div>
+</div>
+
+<div class="wrap">
+ <section id="route">
+  <div class="hr"></div>
+  <h2>The delivery cycle</h2>
+  <div class="flow">
+   <div><b>STATE_NULL</b>wait at pick-up, check colour</div>
+   <div><b>FIND_OBJECT</b>range the object</div>
+   <div><b>PICKUP</b>adjust distance, close claw</div>
+   <div><b>LINE_TRACK</b>follow line to drop-off</div>
+   <div><b>DROPOFF</b>open claw</div>
+   <div><b>TURN_BACK</b>180° with IMU</div>
+   <div class="end"><b>RETURN_LINE</b>back to pick-up</div>
+  </div>
+  <p class="cap">The main state machine in <code>test.ino</code>. Each state hands over only when its own task reports done.</p>
+  <figure class="wide" style="max-width:520px;margin-top:22px"><img src="static/route.webp" alt="Sketch of the demo route: a curving black line from the pick-up station on the right to the drop-off station on the left, with arrows showing the trip out and the return path" width="800" height="800" loading="lazy"></figure>
+  <p class="cap"><b>Demo route.</b> Out to the drop-off station along the line, then back along the return path.</p>
+ </section>
+
+ <section id="components">
+  <div class="hr"></div>
+  <h2>Components</h2>
+  <p style="text-align:center;color:var(--soft)">Each part of the robot, with the moment in the demo where it does its job.</p>
+  <div class="comps">
+   <article class="comp">
+    <img src="static/s_colour_red.webp" alt="A hand places a red block in front of the robot at the pick-up station" width="432" height="720" loading="lazy">
+    <div><h3>ESP32-S3 camera</h3><span class="tag">Colour detection</span>
+    <p>Captures 240 × 240 frames and thresholds them in HSV for red, blue and white, keeping the largest blob of at least 64 pixels. It sends the colour ID and blob size to the Uno over I2C. Only red starts a delivery; blue is ignored.</p></div>
+   </article>
+   <article class="comp">
+    <img src="static/s_pickup.webp" alt="Close-up of the robot's front with the ultrasonic sensor and claw next to a red block" width="432" height="720" loading="lazy">
+    <div><h3>Ultrasonic sensor</h3><span class="tag">Ranging</span>
+    <p>Averages 10 readings to cut noise. At 80 to 100 mm the robot grips. Between 20 and 200 mm it drives forward or back for <code>(distance − 100) × TIMING_FACTOR</code> ms and measures again. Anything else counts as a bad reading.</p></div>
+   </article>
+   <article class="comp">
+    <img src="static/s_grip.webp" alt="The robot holding a red block in its claw at the start of the black line" width="432" height="720" loading="lazy">
+    <div><h3>Servo gripper</h3><span class="tag">Pick-up and release</span>
+    <p>A front claw driven by a servo: 180° open, 90° closed. It closes once the robot is in the grip window and opens at the drop-off station.</p></div>
+   </article>
+   <article class="comp">
+    <img src="static/s_line.webp" alt="The robot driving along a curving black tape line on white boards" width="432" height="720" loading="lazy">
+    <div><h3>4-channel IR line sensor</h3><span class="tag">Navigation</span>
+    <p>Each channel reads black tape or white floor. The middle two channels keep the robot centred; the outer two trigger sharp corrections. When all four see black, the robot has reached a station and stops.</p></div>
+   </article>
+   <article class="comp">
+    <img src="static/s_turn.webp" alt="The robot turning around at the drop-off station" width="432" height="720" loading="lazy">
+    <div><h3>MPU6050 IMU</h3><span class="tag">180° turn</span>
+    <p>Integrates gyro z-rate into yaw after a 200-sample bias calibration. A PD controller (Kp 5, Kd 0.5) turns the robot to its starting yaw plus 178° and stops once the error is under 3°.</p></div>
+   </article>
+   <article class="comp">
+    <img src="static/s_return.webp" alt="The robot driving back along the line toward the pick-up station" width="432" height="720" loading="lazy">
+    <div><h3>Mecanum wheels and DC motors</h3><span class="tag">Drive</span>
+    <p>Four motors, each with its own PWM and direction pin. <code>velocityCalc(angle, speed, rot)</code> splits a motion into forward, sideways and rotation parts, so the base can drive, strafe or spin in place.</p></div>
+   </article>
+   <article class="comp">
+    <img src="static/s_drop.webp" alt="The robot at the drop-off station's thick tape with its claw open" width="432" height="720" loading="lazy">
+    <div><h3>Arduino Uno + expansion board</h3><span class="tag">Controller</span>
+    <p>Runs the main, pick-up and turn state machines. The kit's expansion board routes power and I2C to the camera, sensors and motors, so the IMU was the only part wired by hand.</p></div>
+   </article>
+   <article class="comp">
+    <img src="static/s_repeat.webp" alt="The robot back at the pick-up station with its LED lit" width="432" height="720" loading="lazy">
+    <div><h3>RGB status lights</h3><span class="tag">Status</span>
+    <p>The lights on the ultrasonic module show the current step: red when the claw grips, green at drop-off and blue during the turn. They made the state changes easy to debug from across the room.</p></div>
+   </article>
+  </div>
+
+  <h3>How it is wired</h3>
+  <figure class="wide"><img src="static/hardware.webp" alt="Hardware overview: the Arduino controller in the centre connected to four DC motors, the servo motor, the 4-channel IR sensor, the ultrasonic sensor, the IMU and the ESP32 camera module" width="1200" height="752" loading="lazy"></figure>
+  <p class="cap"><b>Hardware architecture</b> from the final presentation.</p>
+ </section>
+
+ <section id="software">
+  <div class="hr"></div>
+  <h2>Software</h2>
+  <div class="pair">
+   <figure><img src="static/pickup_flow.webp" alt="Pick-up state flowchart: Initializing, then Measuring; 80 to 100 mm goes to Gripping and Done; an adjustable distance goes to Adjusting and back to Measuring; out-of-range readings loop back to Measuring" width="560" height="748" loading="lazy"><figcaption>Pick-up state machine</figcaption></figure>
+   <figure><img src="static/turn_flow.webp" alt="Turn state flowchart: Initializing, Get Yaw, then Turn Movement looping while the error is over 3 degrees, then Done" width="560" height="840" loading="lazy"><figcaption>Turn state machine</figcaption></figure>
+  </div>
+
+  <div class="two" style="margin-top:28px">
+   <div>
+    <h3 style="margin-top:0">Line-tracking rules</h3>
+    <div class="scroll"><table>
+     <thead><tr><th>IR channels (S0 to S3)</th><th>Action</th></tr></thead>
+     <tbody>
+      <tr><td class="m">0 1 1 0</td><td>Straight</td></tr>
+      <tr><td class="m">0 1 0 0</td><td>Turn right</td></tr>
+      <tr><td class="m">0 0 1 0</td><td>Turn left</td></tr>
+      <tr><td class="m">1 0 0 0</td><td>Sharp right</td></tr>
+      <tr><td class="m">0 0 0 1</td><td>Sharp left</td></tr>
+      <tr><td class="m">1 1 1 1</td><td>Stop: station reached</td></tr>
+      <tr><td class="m">anything else</td><td>Creep forward to find the line</td></tr>
+     </tbody>
+    </table></div>
+    <p class="cap" style="text-align:left">1 means the channel sees black tape. From <code>Tracking_Line_Task_v2()</code>.</p>
+   </div>
+   <div>
+    <h3 style="margin-top:0">Mecanum motion</h3>
+    <img src="static/mecanum.webp" alt="Force diagram of the four mecanum wheels: the angled roller forces of the A and B wheels add up to a sideways translation to the right" width="700" height="700" loading="lazy" style="display:block;width:100%;height:auto;border-radius:4px;border:1px solid var(--rule)">
+    <p class="cap" style="text-align:left">Each wheel gets <code>v·sin θ ± v·cos θ ± rot</code>. The angled rollers turn those four speeds into any direction of travel (diagram: Hiwonder).</p>
+   </div>
+  </div>
+ </section>
+
+ <section id="lessons">
+  <div class="hr"></div>
+  <h2>Challenges and what fixed them</h2>
+  <ul class="tidy">
+   <li><b>Motors and servo fighting each other.</b> With four motors and the servo running, signals dropped and the claw misbehaved. A PCA9685 PWM driver and a separate servo supply did not help. Resetting all motor speeds to 0 at the start of every loop and moving the servo to a different pin did.</li>
+   <li><b>Inconsistent turns.</b> Time-based turning changed with battery charge. Adding the MPU6050 with PD control fixed the angle. Without wheel encoders the robot still drifts a little in X and Y during the turn, so the route has a short return branch that merges back into the main line.</li>
+   <li><b>Losing the line on curves.</b> The robot oscillated and ran off the tape on curves until the IR sensors were recalibrated and the motor speed differences were tuned for smoother corrections.</li>
+   <li><b>Weak grip.</b> The 5 V servo sometimes let the block slip on the floor. A stronger servo or a platform that lifts the load would fix this.</li>
+  </ul>
+  <h3>Next steps</h3>
+  <p>Wheel encoders for dead reckoning, with an Arduino Mega for the extra interrupt pins. Dijkstra or A* route planning between several stations. A self-centring gripper with contact sensing. A Raspberry Pi to run the vision and planning.</p>
+ </section>
+
+ <section id="run">
+  <div class="hr"></div>
+  <h2>Code</h2>
+  <pre><code>esp32/              ESP32-S3 camera firmware: capture, HSV colour detection, I2C send
+main code/test/     Final Arduino Uno sketch (test.ino) used in the demo
+previous testing/   Earlier integration and colour tests
+docs/               Final report, demo video and figures</code></pre>
+  <p>Open <code>main code/test/test.ino</code> in the Arduino IDE for the Uno. It needs <code>Servo</code>, <code>Wire</code>, <code>FastLED</code>, and <code>I2Cdev</code> + <code>MPU6050</code>. The camera firmware builds with the Arduino-ESP32 core and ESP-WHO. Details are in the <a href="https://github.com/Danecono2016/Material-Handling-Robot#readme">README</a>.</p>
+  <p><b>Tools:</b> Arduino C++, ESP32-S3, FreeRTOS, I2C, PD control, finite state machines.</p>
+ </section>
+</div>
+
+<footer>
+ <div class="wrap">
+  <p><a href="../index.html">Daniel Ebere</a> · <a href="../projects.html">All projects</a> · <a href="https://github.com/Danecono2016/Material-Handling-Robot">Code on GitHub</a></p>
+  <p style="margin:0">Video, stills and diagrams are from the team's final presentation. Robot base: Hiwonder miniAuto kit.</p>
+ </div>
+</footer>
+
+<script>
+{
+ const v=document.getElementById("vid"),bs=[...document.querySelectorAll("#chap button")];
+ bs.forEach(b=>b.addEventListener("click",()=>{v.currentTime=+b.dataset.t;v.play().catch(()=>{})}));
+ v.addEventListener("timeupdate",()=>{let k=-1;bs.forEach((b,i)=>{if(v.currentTime>=+b.dataset.t-0.2)k=i});bs.forEach((b,i)=>b.setAttribute("aria-current",i==k?"true":"false"))});
+}
+</script>
+</body>
+</html>

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Projects | Daniel Ebere</title>
-<meta name="description" content="Machine learning and computer vision projects by Daniel Ebere: heat shield defect detection with YOLOv8s, original-versus-style-transfer painting classification, fruit ripeness classification with DenseNet121 and course notebooks.">
+<meta name="description" content="Machine learning and computer vision projects by Daniel Ebere: heat shield defect detection with YOLOv8s, an autonomous material handling robot, original-versus-style-transfer painting classification, fruit ripeness classification with DenseNet121 and course notebooks.">
 <style>
 /* VOICE plain and confident, a hand-built engineer's homepage
    IDEA the repository list as a lab notebook: each project an entry with its date, its code and its measured result
@@ -104,6 +104,7 @@ footer{margin-top:28px;font-size:14px;color:var(--soft)}
     <a href="Daniel_Ebere_Resume.pdf">[Resume]</a>
     <a href="https://github.com/Danecono2016">[GitHub profile]</a>
     <a href="#Heat_shield">[Heat shield inspection]</a>
+    <a href="#Material-Handling-Robot">[Delivery robot]</a>
     <a href="#Deep-Learning-Art-Authenticity">[Art authenticity]</a>
     <a href="#Fruit-Detection-">[Fruit detection]</a>
     <a href="#assign1">[Course notebooks]</a>
@@ -123,7 +124,7 @@ footer{margin-top:28px;font-size:14px;color:var(--soft)}
 
 <script>
 {
-const LANG={"Python":"#5b8fd6","Jupyter Notebook":"#d0705e","HTML":"#ccab6b"};
+const LANG={"C++":"#7cc27c","Python":"#5b8fd6","Jupyter Notebook":"#d0705e","HTML":"#ccab6b"};
 const repos=[
  {id:"Heat_shield",name:"Heat_shield",cat:"vision",lang:"Python",kb:10475,start:"2026-03-27",end:"2026-03-27",
   sum:"Automated visual inspection of stamped automotive heat shields, built with Ascension Automation Solutions. The repository holds a ready-to-run inspection station that gives each part an OK, NG or REIMAGE verdict for the PLC and ERP, the YOLOv8s training settings, and PyTorch classifier experiments.",
@@ -133,6 +134,10 @@ const repos=[
   sum:"Can a neural network tell a real painting from a machine-made imitation of its style? With two teammates I built a dataset of 3,971 original paintings by ten artists and 3,841 imitations made with VGG-19 neural style transfer, then trained CNNs from scratch in PyTorch. Asked only original or transferred, a six-layer CNN got 11,782 of 11,784 test images right. Asked to also name the artist across 20 classes, a ten-layer CNN reached 28.5% artist accuracy while fitting 97.6% of its training data: the binary model had learned the texture marks style transfer leaves, not the artists' styles. SEP 740 Deep Learning final project, McMaster University, March 2026.",
   page:"art-authenticity/",tags:["PyTorch","CNN from scratch","Neural style transfer","VGG-19","Adam + AMSGrad","Google Colab","Group project"],
   extra:"Binary test accuracy 99.98%; 20-class artist accuracy 28.5%."},
+ {id:"Material-Handling-Robot",name:"Material-Handling-Robot",lbl:"Delivery robot",cat:"robotics",lang:"C++",kb:2100,start:"2025-11-07",end:"2025-12-08",
+  img:"images/work/material-handling-robot-strip.webp",imgAlt:"Four frames from the demo video: the robot ignores a blue block and accepts a red one, grips the block after ultrasonic ranging, follows the black tape line with its IR sensors, and turns 180 degrees using the IMU",imgCap:"Frames from the demo video: colour check, pick-up, line tracking, 180° turn",
+  sum:"An autonomous material handling robot built for SEP 780 Advanced Robotics (Group 12, McMaster University). It waits at a pick-up station, uses an ESP32-S3 camera to accept only red objects, positions itself with an ultrasonic sensor and grips the object with a servo claw. It then follows a taped route with a 4-channel IR sensor, drops the object off, turns 180° with MPU6050 feedback and a PD controller, and returns for the next load. Three state machines on an Arduino Uno with mecanum wheels coordinate the whole cycle. The project page has the demo video and a short description of each component.",
+  page:"material-handling-robot/",tags:["Arduino Uno","ESP32-S3","HSV colour detection","IR line tracking","MPU6050 + PD control","Mecanum wheels","State machines","Group project"]},
  {id:"dhw-analytics",name:"Hot water system analytics (SEP 6DA3)",lbl:"Hot water analytics",anchor:"end",ext:1,cat:"course",lang:"Python",kb:0,start:"2025-12-05",end:"2025-12-05",
   img:"images/work/dhw-node-red-dashboard.gif",imgAlt:"Node-RED dashboard showing real-time actual and predicted water temperature, gauges, a prescriptive alert and an hourly comparison chart",imgCap:"Node-RED live dashboard",
   img2:"images/work/dhw-grafana-dashboard.jpg",img2Alt:"Grafana dashboard reading from InfluxDB: actual versus predicted tempered temperature, the temperature delta, mean and max delta, alert severity timeline, current alert state and recent alert gauges",img2Cap:"Grafana analytics (InfluxDB)",
@@ -149,7 +154,7 @@ const repos=[
   sum:"Personal homepage served by GitHub Pages: professional experience, selected engineering work, education and skills, in a hand-built HTML page.",
   tags:["HTML / CSS","GitHub Pages"],link:"https://danecono2016.github.io"}
 ];
-const CATS=[["all","All"],["vision","Computer vision"],["course","Coursework"],["web","Website"]];
+const CATS=[["all","All"],["vision","Computer vision"],["robotics","Robotics"],["course","Coursework"],["web","Website"]];
 const steps=[["1A","Raw images",5.7],["1B","CLAHE + tiles",56.7],["1C","+ offline aug.",69.8],["1D","+ runtime aug.",89.0],["1E","Both aug.",90.5],["2E","+ 2nd camera",98.1]];
 const dets=[["YOLOv8n",86],["YOLOv8s",98],["YOLOv8m",85],["YOLO11n",82],["YOLO11s",92]];
 const gal=[["edge_defect","Edge defect",0.95],["split","Split",0.89],["dent","Dent",0.95],["scratch","Scratch",0.94],["unhemming","Unhemming",0.93],["cut_off","Cut off",0.95],["hole_defect","Hole defect",0.93],["clean","No defect",null]];
