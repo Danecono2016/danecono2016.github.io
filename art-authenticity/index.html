@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Original or Style Transfer? A CNN for Painting Authenticity</title>
+<meta name="claude:search" content="Academic-style project page for a McMaster deep learning course project that trains convolutional neural networks to tell original paintings by ten artists from neural style transfer imitations. Shows the dataset, the style transfer pipeline, the CNN layers, learning curves, confusion matrices and per-artist scores on a white page with dark rounded buttons.">
+<meta name="description" content="A convolutional neural network that tells original paintings from neural style transfer imitations: 11,782 of 11,784 test images correct as a binary task, but only 28.5% artist accuracy when asked to name one of ten artists as well.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE academic project page, same template as heat-shield/ and fruit-detection/
+   IDEA a course project page: centred title, authors, link buttons, teaser, abstract, method, results, lessons, how to run
+   PICTURE the notebooks' own figures: labelled samples, style transfer pipeline, learning curves, confusion matrices
+   COLOUR white ground, near-black ink, grey rules, dark rounded buttons, one coral accent for the result that matters
+   TYPE Google Sans where installed, Noto Sans otherwise
+   LAYOUT 960px centred column; phones stack every grid to one or two columns */
+:root{color-scheme:light;--ink:#363636;--head:#222;--soft:#6b6b6b;--rule:#d6dbdf;--light:#f5f5f5;--btn:#363636;--hot:#d0705e;--blue:#4a6fa5}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:#fff;color:var(--ink);font:16px/1.6 "Noto Sans",Arial,sans-serif;overflow-x:clip}
+a{color:#3273dc}
+a:hover{color:#363636}
+a:focus-visible,button:focus-visible{outline:2px solid #3273dc;outline-offset:2px}
+.wrap{max-width:960px;margin:0 auto;padding:0 max(4vw,16px)}
+.hero{padding:56px 0 28px;text-align:center}
+h1{font-family:"Google Sans","Noto Sans",sans-serif;font-size:clamp(30px,4.4vw,44px);line-height:1.15;color:var(--head);font-weight:600;margin:0 0 14px;text-wrap:balance}
+.venue{font-size:20px;color:var(--soft);margin:0 0 16px}
+.authors{font-size:19px;margin:0 0 4px}
+.authors span{display:inline-block;margin:0 10px}
+.affil{font-size:16px;color:var(--soft)}
+.affil span{display:inline-block;margin:0 10px}
+.links{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin:22px 0 0}
+.btn{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 20px;border-radius:999px;background:var(--btn);color:#fff!important;text-decoration:none;font-size:16px}
+.btn:hover{background:#111}
+.btn svg{width:18px;height:18px;fill:currentColor}
+.hr{height:1px;background:var(--rule);margin:44px 0}
+section{scroll-margin-top:16px}
+h2{font-family:"Google Sans","Noto Sans",sans-serif;font-size:28px;color:var(--head);text-align:center;margin:0 0 18px;font-weight:600}
+h3{font-size:19px;color:var(--head);margin:28px 0 10px}
+p{margin:0 0 14px}
+.just{text-align:justify;hyphens:auto}
+.cap{font-size:15px;color:var(--soft);margin:10px 0 0;text-align:center}
+.cap b{color:var(--ink)}
+.light{background:var(--light);padding:28px 0;margin-top:28px}
+.flow{display:flex;flex-wrap:wrap;align-items:stretch;justify-content:center;gap:0}
+.flow div{flex:1 1 110px;background:#fff;border:1px solid var(--rule);border-radius:6px;padding:10px 8px;text-align:center;font-size:14px;line-height:1.35;position:relative;margin:6px 14px 6px 0}
+.flow div:not(:last-child)::after{content:"";position:absolute;right:-13px;top:50%;border:6px solid transparent;border-left:7px solid #999;transform:translateY(-50%)}
+.flow b{display:block;font-size:15px;color:var(--head)}
+.flow .end{border-color:var(--hot)}
+.facts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:18px 0 0}
+.facts div{text-align:center;padding:12px 6px;border:1px solid var(--rule);border-radius:6px;background:#fff}
+.facts b{display:block;font-size:26px;color:var(--head);line-height:1.15;white-space:nowrap}
+.facts span{font-size:14px;color:var(--soft)}
+.two{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:28px;align-items:start}
+.bars{display:grid;gap:9px}
+.bar{display:grid;grid-template-columns:7.4em minmax(0,1fr) 3.4em;gap:10px;align-items:center;font-size:15px}
+.bar .tr{height:20px;background:#eceff2;border-radius:3px;overflow:hidden}
+.bar .fl{height:100%;background:#9aa9bd}
+.bar.best .fl{background:var(--hot)}
+.bar.best{font-weight:700}
+.bar em{font-style:normal;text-align:right;font-variant-numeric:tabular-nums}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{padding:7px 10px;border-bottom:1px solid var(--rule);text-align:left}
+th{color:var(--head);font-weight:600;border-bottom:2px solid #bbb}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+tr.best td{font-weight:700}
+.wide{margin:0 auto;max-width:760px}.wide img{display:block;width:100%;height:auto;border-radius:4px}
+.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.pair figure{margin:0}.pair img{display:block;width:100%;height:auto;border-radius:4px}
+.pair figcaption{font-size:14px;color:var(--soft);padding:5px 2px 0;text-align:center}
+.cm{border-collapse:separate;border-spacing:4px;width:auto;margin:0 auto;font-size:15px}
+.cm th,.cm td{border:0;text-align:center;padding:6px 10px}
+.cm th{font-weight:600;font-size:14px;color:var(--soft)}
+.cm td.v{min-width:7.5em;height:64px;font-size:22px;font-weight:700;font-variant-numeric:tabular-nums;border-radius:4px}
+.cm td.hit{background:#e6ebf2;color:var(--head)}
+.cm td.miss{background:#fff;border:1px solid var(--rule);color:var(--soft)}
+.cm td.miss.err{border-color:var(--hot);color:var(--hot)}
+pre{background:var(--light);border-radius:6px;padding:14px 16px;overflow-x:auto;font:14px/1.5 Consolas,Menlo,monospace;margin:0 0 14px}
+code{font:14px Consolas,Menlo,monospace;background:var(--light);padding:1px 5px;border-radius:3px}
+pre code{background:none;padding:0}
+ul.tidy{margin:0 0 14px;padding-left:22px}ul.tidy li{margin:0 0 6px}
+.layers{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.layers div{border:1px solid var(--rule);border-radius:6px;padding:14px 16px}
+.layers h4{margin:0 0 6px;font-size:16px;color:var(--head)}
+.layers ol{margin:0;padding-left:20px;font-size:14px}
+.layers li{margin:0 0 3px}
+.layers .tag{font-size:13px;color:var(--soft);margin:0 0 8px}
+footer{text-align:center;font-size:14px;color:var(--soft);padding:36px 0 48px;background:var(--light);margin-top:44px}
+@media(max-width:760px){.two,.pair,.layers{grid-template-columns:minmax(0,1fr)}.facts{grid-template-columns:repeat(2,minmax(0,1fr))}.flow div{flex-basis:40%}.flow div::after{display:none}}
+@media(max-width:600px){.just{text-align:left}.flow{gap:8px}.flow div{margin:0}table{font-size:13px}th,td{padding:6px 5px}.authors{font-size:17px}.cm td.v{min-width:5em;font-size:18px}}
+</style>
+</head>
+<body>
+
+<header class="hero">
+ <div class="wrap">
+  <h1>Original or Style Transfer? Teaching a CNN to Spot Imitation Paintings</h1>
+  <p class="venue">SEP 740 / MECHENG 740 / CSE 705 / CHEMENG 713 Deep Learning · Final project · March 2026</p>
+  <p class="authors">
+   <span><a href="../index.html">Daniel Ebere</a></span>
+   <span>Chenyao Yang</span>
+   <span>Uzair Faruqui</span>
+  </p>
+  <p class="affil"><span>McMaster University</span><span>Instructor: Prof. Sayyed Faridoddin Afzali</span></p>
+  <nav class="links">
+   <a class="btn" href="https://github.com/Danecono2016/Deep-Learning-Art-Authenticity"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0a8 8 0 0 0-2.53 15.59c.4.07.55-.17.55-.38v-1.33c-2.23.48-2.7-1.07-2.7-1.07-.36-.92-.89-1.17-.89-1.17-.73-.5.06-.49.06-.49.8.06 1.23.83 1.23.83.72 1.22 1.87.87 2.33.67.07-.52.28-.87.5-1.07-1.78-.2-3.65-.89-3.65-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.6 7.6 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.28.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48v2.2c0 .21.15.46.55.38A8 8 0 0 0 8 0z"/></svg>Code</a>
+   <a class="btn" href="https://github.com/Danecono2016/Deep-Learning-Art-Authenticity/blob/main/DEEP%20LEARNING_PROJECT.pdf"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 1h7l3 3v11H3zm6 1v3h3M5 8h6v1H5zm0 2h6v1H5zm0 2h4v1H5z"/></svg>Report</a>
+   <a class="btn" href="https://github.com/Danecono2016/Deep-Learning-Art-Authenticity/blob/main/SEP740_Project_Presentation.pptx"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1 2h14v9H1zm1 1v7h12V3zM7 11h2v2h3v1H4v-1h3z"/></svg>Slides</a>
+   <a class="btn" href="#results"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1 14h14v1H1zM2 9h2.5v4H2zm4-4h2.5v8H6zm4-3h2.5v11H10z"/></svg>Results</a>
+  </nav>
+ </div>
+</header>
+
+<div class="wrap">
+ <figure class="wide" style="max-width:900px"><img src="static/samples.webp" alt="Eight training images with their class labels. Top row: a Van Gogh original of a cow and cart, a Picasso original of a seated woman, a Picasso-style transfer of a person in snow, and a Titian portrait. Bottom row: style transfers in the manner of Degas, Chagall, Renoir and Picasso, with smeared textures and repeated patterns" width="1200" height="606"></figure>
+ <p class="cap"><b>One batch of training images</b> at 224 × 224 pixels with their class labels: real paintings (<i>original</i>) and photos repainted in an artist's style by neural style transfer (<i>transferred</i>).</p>
+</div>
+
+<div class="light">
+ <div class="wrap">
+  <h2>Abstract</h2>
+  <p class="just">Neural style transfer can repaint any photo in the manner of Van Gogh or Picasso in a few minutes. That makes convincing imitations cheap, and it raises a practical question for the art market: can a model tell a real painting from a machine-made copy of its style? We built a dataset of 3,971 original paintings by ten artists and 3,841 style-transferred images generated with a VGG-19 network, then trained convolutional neural networks from scratch in PyTorch on two tasks. Asked only <i>original or transferred?</i>, a six-layer CNN labelled <b>11,782 of 11,784 test images correctly (99.98%)</b>. Asked to also name the artist, across 20 classes, a ten-layer CNN reached only <b>28.5% artist accuracy</b> while fitting 97.6% of its training images. The gap shows the binary model learned the texture marks that style transfer leaves behind, not what makes a painting a Degas or a Rembrandt.</p>
+  <div class="facts">
+   <div><b>7,812</b><span>images, 10 artists</span></div>
+   <div><b>20</b><span>classes: artist × original / transferred</span></div>
+   <div><b>99.98%</b><span>binary test accuracy</span></div>
+   <div><b>28.5%</b><span>artist test accuracy</span></div>
+  </div>
+ </div>
+</div>
+
+<div class="wrap">
+ <section id="method">
+  <div class="hr"></div>
+  <h2>Method</h2>
+  <div class="flow">
+   <div><b>Originals</b>3,971 paintings from Kaggle <i>Best Artworks of All Time</i></div>
+   <div><b>Style transfer</b>3,841 imitations made with VGG-19 (Gatys et al.)</div>
+   <div><b>Pre-processing</b>resize to 224 × 224, ImageNet mean / std</div>
+   <div><b>CNN from scratch</b>PyTorch, Adam + AMSGrad, cross-entropy</div>
+   <div class="end"><b>Two tasks</b>binary (2 classes) and artist + authenticity (20)</div>
+  </div>
+  <p class="cap">Everything ran in Google Colab notebooks on an NVIDIA T4 GPU, with the dataset and checkpoints on Google Drive.</p>
+
+  <h3>Data</h3>
+  <p>The ten artists span the Renaissance to Post-Impressionism: Alfred Sisley, Edgar Degas, Francisco Goya, Marc Chagall, Pablo Picasso, Paul Gauguin, Pierre-Auguste Renoir, Rembrandt, Titian and Vincent van Gogh. Originals come from the Kaggle <a href="https://www.kaggle.com/datasets/ikarus777/best-artworks-of-all-time">Best Artworks of All Time</a> dataset. For the imitations, a script paired each painting with a randomly chosen content photo and ran neural style transfer to repaint the photo in that painting's style, saving the result in the matching artist folder. The 20-class experiment used a deterministic split by file number into 5,183 training, 1,295 validation and 1,295 test images, so the test set holds images the model never saw.</p>
+
+  <div class="two" style="margin-top:20px">
+   <figure class="wide" style="margin:0"><img src="static/nst_pipeline.webp" alt="Neural style transfer diagram: a content image from Google Images, a style image (the original painting) and a target image all pass through a pre-trained VGG-19 network. Content features and Gram-matrix style features feed a content loss and a style loss, which combine into a total loss that is back-propagated into the target image" width="654" height="435" loading="lazy"></figure>
+   <div>
+    <h3 style="margin-top:0">How the imitations were made</h3>
+    <p>A pre-trained VGG-19 reads the content photo, the painting and a target image. Content is matched at layer <code>conv4_2</code>; style is matched with Gram matrices at <code>conv1_1</code> to <code>conv5_1</code>, weighted 1, 0.75, 0.2, 0.2 and 0.2. The target image is optimised directly, with a style weight of 5 × 10<sup>8</sup> against a content weight of 1, so the output keeps the photo's layout but takes on the painting's brushwork and colour.</p>
+   </div>
+  </div>
+
+  <h3>Models</h3>
+  <p>Both networks use only 3 × 3 convolutions with ReLU. They shrink the image with stride-2 convolutions instead of max pooling, so the network learns how to downsample and keeps more of the fine texture that might give a copy away.</p>
+  <div class="layers">
+   <div>
+    <h4>Six-layer CNN</h4>
+    <p class="tag">Binary task · 102,781,706 parameters</p>
+    <ol>
+     <li>Conv 3 → 8, Conv 8 → 8 at 224 × 224</li>
+     <li>Conv 8 → 16 (stride 2) to 112 × 112, Conv 16 → 16</li>
+     <li>Conv 16 → 32 (stride 2) to 56 × 56, Conv 32 → 32</li>
+     <li>Flatten to 100,352 features</li>
+     <li>Fully connected 100,352 → 1,024 → 2</li>
+    </ol>
+   </div>
+   <div>
+    <h4>Ten-layer CNN</h4>
+    <p class="tag">20-class task · two more stride-2 stages</p>
+    <ol>
+     <li>The same first six layers</li>
+     <li>Conv 32 → 64 (stride 2) to 28 × 28, Conv 64 → 64</li>
+     <li>Conv 64 → 128 (stride 2) to 14 × 14, Conv 128 → 128</li>
+     <li>Flatten to 25,088 features</li>
+     <li>Fully connected 25,088 → 4,096 → 20</li>
+    </ol>
+   </div>
+  </div>
+
+  <h3>Training</h3>
+  <div class="scroll"><table>
+   <thead><tr><th>Setting</th><th>Binary run</th><th>20-class run</th></tr></thead>
+   <tbody>
+    <tr><td>Images (train / val / test)</td><td>17,933 / 11,614 / 11,784</td><td>5,183 / 1,295 / 1,295</td></tr>
+    <tr><td>Optimizer</td><td>Adam + AMSGrad, weight decay 1 × 10<sup>−4</sup></td><td>Adam + AMSGrad</td></tr>
+    <tr><td>Learning rate</td><td>5 × 10<sup>−5</sup></td><td>1 × 10<sup>−4</sup></td></tr>
+    <tr><td>Epochs · batch size</td><td>10 · 32</td><td>20 · 32</td></tr>
+    <tr><td>Training time on a T4</td><td>41.5 min</td><td>63.1 min</td></tr>
+    <tr><td>Checkpoint kept</td><td>best validation accuracy</td><td>best validation accuracy (epoch 9)</td></tr>
+   </tbody>
+  </table></div>
+  <p class="cap" style="text-align:left">The binary run read a separate two-folder copy of the data (<code>resized_original</code> and <code>resized_transferred</code>), which is why its image counts differ. Before settling on these runs the team compared network depth, dropout of 0.5 in the fully connected layers, learning rates, and 20 against 200 epochs.</p>
+ </section>
+
+ <section id="results">
+  <div class="hr"></div>
+  <h2>Results</h2>
+
+  <h3>Task 1: original or transferred?</h3>
+  <div>
+   <div class="pair">
+    <figure><img src="static/binary_accuracy.webp" alt="Binary accuracy per epoch: training accuracy rises from 0.991 to 1.000, validation accuracy from 0.996 to 1.000 by epoch 6" width="790" height="490" loading="lazy"><figcaption>Accuracy per epoch</figcaption></figure>
+    <figure><img src="static/binary_loss.webp" alt="Binary loss per epoch: training and validation loss both fall from about 0.03 to near zero" width="790" height="490" loading="lazy"><figcaption>Loss per epoch</figcaption></figure>
+   </div>
+   <div style="margin-top:22px">
+    <table class="cm" aria-label="Binary test confusion matrix">
+     <tr><th></th><th>Predicted<br>original</th><th>Predicted<br>transferred</th></tr>
+     <tr><th>True original</th><td class="v hit">5,892</td><td class="v miss">0</td></tr>
+     <tr><th>True transferred</th><td class="v miss err">2</td><td class="v hit">5,890</td></tr>
+    </table>
+    <p class="cap">Test confusion matrix: 11,782 of 11,784 correct.</p>
+   </div>
+  </div>
+  <p style="margin-top:14px">The network was above 99% on the first epoch and reached 100% validation accuracy by epoch 6. On the test set every original was labelled correctly and only two style transfers passed as originals.</p>
+
+  <h3>Task 2: which artist, and is it real?</h3>
+  <div class="pair">
+   <figure><img src="static/artist_accuracy.webp" alt="20-class accuracy per epoch: training accuracy climbs from 0.11 to 0.98 while validation accuracy stays flat near 0.22" width="790" height="490" loading="lazy"><figcaption>Accuracy per epoch</figcaption></figure>
+   <figure><img src="static/artist_loss.webp" alt="20-class loss per epoch: training loss falls to 0.09 while validation loss rises from 2.5 at epoch 5 to 5.7 at epoch 20" width="790" height="490" loading="lazy"><figcaption>Loss per epoch</figcaption></figure>
+  </div>
+  <p class="cap">Training accuracy climbed to 97.6%, but validation accuracy stalled near 22% and validation loss rose after epoch 5: the network memorised the training images. The best checkpoint (epoch 9, 22.9% validation accuracy) was used for testing.</p>
+
+  <div class="scroll" style="margin-top:20px"><table>
+   <thead><tr><th>Test metric (1,295 images)</th><th class="n">Score</th><th>What counts as correct</th></tr></thead>
+   <tbody>
+    <tr><td>Joint accuracy</td><td class="n">24.9%</td><td>Exact class: right artist and right original / transferred</td></tr>
+    <tr class="best"><td>Artist accuracy</td><td class="n">28.5%</td><td>Right artist, whether or not authenticity is right</td></tr>
+    <tr><td>Originality accuracy</td><td class="n">77.4%</td><td>Right original / transferred, whichever artist it names</td></tr>
+   </tbody>
+  </table></div>
+  <p class="cap" style="text-align:left">Chance would be 5% joint and 10% artist accuracy. Spread over 20 classes, originality accuracy falls from 99.98% to 77.4%.</p>
+
+  <div class="two" style="margin-top:28px">
+   <div>
+    <h3 style="margin-top:0">Confusion matrix on the 20-class test set</h3>
+    <a href="static/artist_confusion.webp"><img src="static/artist_confusion.webp" alt="20 by 20 confusion matrix of true against predicted labels. The diagonal is weak except Vincent van Gogh original (83 correct), Edgar Degas original (60), Rembrandt original (25) and Alfred Sisley original (25). The Van Gogh original column collects many wrong predictions from other artists" width="1100" height="1119" loading="lazy" style="display:block;width:100%;height:auto"></a>
+   </div>
+   <div>
+    <h3 style="margin-top:0">Artist recall</h3>
+    <p class="cap" style="text-align:left;margin:0 0 10px">Share of each artist's test images, originals and transfers together, given the right artist.</p>
+    <div class="bars">
+     <div class="bar best"><span>Van Gogh</span><div class="tr"><div class="fl" style="width:44.1%"></div></div><em>44.1%</em></div>
+     <div class="bar"><span>Degas</span><div class="tr"><div class="fl" style="width:40.2%"></div></div><em>40.2%</em></div>
+     <div class="bar"><span>Rembrandt</span><div class="tr"><div class="fl" style="width:39.8%"></div></div><em>39.8%</em></div>
+     <div class="bar"><span>Sisley</span><div class="tr"><div class="fl" style="width:30.2%"></div></div><em>30.2%</em></div>
+     <div class="bar"><span>Titian</span><div class="tr"><div class="fl" style="width:21.4%"></div></div><em>21.4%</em></div>
+     <div class="bar"><span>Picasso</span><div class="tr"><div class="fl" style="width:21.2%"></div></div><em>21.2%</em></div>
+     <div class="bar"><span>Goya</span><div class="tr"><div class="fl" style="width:16.7%"></div></div><em>16.7%</em></div>
+     <div class="bar"><span>Chagall</span><div class="tr"><div class="fl" style="width:12.8%"></div></div><em>12.8%</em></div>
+     <div class="bar"><span>Renoir</span><div class="tr"><div class="fl" style="width:8.0%"></div></div><em>8.0%</em></div>
+     <div class="bar"><span>Gauguin</span><div class="tr"><div class="fl" style="width:7.6%"></div></div><em>7.6%</em></div>
+    </div>
+    <p style="margin-top:18px">Van Gogh did best, and his original paintings were also the network's default guess: 226 of the 1,295 test images were labelled <i>Vincent van Gogh original</i>, including 20 Renoir and 18 Gauguin originals. Van Gogh is also the largest class, with 279 test images. Transfers were the hardest to pin to an artist: not one Renoir-style transfer was labelled correctly.</p>
+   </div>
+  </div>
+
+  <h3>Classifying a new image</h3>
+  <div class="two">
+   <figure class="wide" style="margin:0;max-width:300px"><img src="static/prediction_van_gogh.webp" alt="A Van Gogh pencil drawing of a seated man in a cap, labelled by the binary model: Prediction Original, Confidence 100.00%" width="412" height="590" loading="lazy"></figure>
+   <div>
+    <p>The binary notebook includes a <code>classify_image</code> helper that loads any picture, applies the same 224 × 224 resize and normalisation, and shows the prediction with its softmax confidence. Given a Van Gogh drawing from outside the training folders, it answered <i>Original</i> with 100.00% confidence.</p>
+   </div>
+  </div>
+ </section>
+
+ <section id="lessons">
+  <div class="hr"></div>
+  <h2>What the results mean</h2>
+  <p>The near-perfect binary score does not mean the network can authenticate art. Style transfer leaves its own marks: repeated texture patterns, smeared detail and colour shifts that are much the same in every image it makes. A CNN finds those local cues within an epoch, so it can separate the two folders without learning anything about how an artist paints. The 20-class task removes that shortcut, and accuracy drops to 28.5%. The dataset is also narrow: all ten artists are European, and about 40% of the source images are French art, so the model has never seen art from Asia, Africa or the Americas.</p>
+  <h3>What I would improve</h3>
+  <ul class="tidy">
+   <li><b>Audit the binary split.</b> Rebuild one clean 20-class folder structure and derive the binary labels from it, so both tasks use the same images and no content photo or painting appears in both training and test.</li>
+   <li><b>Test against other generators.</b> Score the model on imitations made with different style weights, other style transfer methods and modern diffusion models, to see whether it detects imitation or just this one pipeline.</li>
+   <li><b>Start from pretrained features and regularise.</b> Fine-tune an ImageNet backbone with dropout, augmentation and early stopping on validation loss, instead of training a 100-million-parameter network from scratch on 5,183 images.</li>
+   <li><b>Try attention models.</b> A Vision Transformer, or a CNN–ViT hybrid, relates patches across the whole canvas and may pick up composition and style as well as local texture.</li>
+  </ul>
+ </section>
+
+ <section id="run">
+  <div class="hr"></div>
+  <h2>Run it</h2>
+  <p>The notebooks are written for Google Colab with a GPU runtime. They expect the dataset on Google Drive at <code>MyDrive/group_project/raw_dataset/complete_partitioned_set</code>, with <code>train</code>, <code>val</code> and <code>test</code> folders holding one subfolder per class.</p>
+  <div class="scroll"><table>
+   <thead><tr><th>Notebook</th><th>What it does</th></tr></thead>
+   <tbody>
+    <tr><td><code>SEP760_style_transfer.ipynb</code></td><td>Generates the style-transferred images with VGG-19</td></tr>
+    <tr><td><code>SEP60_Project_Experiment (1).ipynb</code></td><td>Partitions the dataset and runs the early experiments</td></tr>
+    <tr><td><code>SEP740_Colab_Dual Classifier.ipynb</code></td><td>Trains and tests the six-layer binary classifier</td></tr>
+    <tr><td><code>SEP740_Colab_20-classifier.ipynb</code></td><td>Trains and tests the ten-layer 20-class classifier</td></tr>
+   </tbody>
+  </table></div>
+  <p style="margin-top:14px">To classify your own image with a trained binary checkpoint (define <code>SimplifiedCNN</code> by running the model cell of the dual classifier notebook first):</p>
+  <pre><code>import torch, torch.nn.functional as F
+from PIL import Image
+from torchvision import transforms
+
+classes = ["resized_original", "resized_transferred"]
+model = SimplifiedCNN(num_classes=2)
+model.load_state_dict(torch.load("best_model.pt", map_location="cpu"))
+model.eval()
+
+tf = transforms.Compose([
+    transforms.Resize((224, 224)),
+    transforms.ToTensor(),
+    transforms.Normalize((0.485, 0.456, 0.406), (0.229, 0.224, 0.225)),
+])
+x = tf(Image.open("painting.jpg").convert("RGB")).unsqueeze(0)
+with torch.no_grad():
+    p = F.softmax(model(x), dim=1)[0]
+print(classes[int(p.argmax())], f"{p.max():.2%}")</code></pre>
+  <p><b>Tools:</b> Python, PyTorch, torchvision, VGG-19, scikit-learn, pandas, Matplotlib, Google Colab (NVIDIA T4), Google Drive.</p>
+ </section>
+</div>
+
+<footer>
+ <div class="wrap">
+  <p><a href="../index.html">Daniel Ebere</a> · <a href="../projects.html">All projects</a> · <a href="https://github.com/Danecono2016/Deep-Learning-Art-Authenticity">Code on GitHub</a></p>
+  <p style="margin:0">Figures and numbers are the outputs of the project notebooks and report. Page layout follows the academic project page style of <a href="https://nerfies.github.io/">Nerfies</a>.</p>
+ </div>
+</footer>
+</body>
+</html>

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Projects | Daniel Ebere</title>
-<meta name="description" content="Machine learning and computer vision projects by Daniel Ebere: heat shield defect detection with YOLOv8s, fruit ripeness classification with DenseNet121 and course notebooks.">
+<meta name="description" content="Machine learning and computer vision projects by Daniel Ebere: heat shield defect detection with YOLOv8s, original-versus-style-transfer painting classification, fruit ripeness classification with DenseNet121 and course notebooks.">
 <style>
 /* VOICE plain and confident, a hand-built engineer's homepage
    IDEA the repository list as a lab notebook: each project an entry with its date, its code and its measured result
@@ -96,7 +96,7 @@ footer{margin-top:28px;font-size:14px;color:var(--soft)}
 
   <div class="tl">
     <p class="cap">Each repository on a true time scale, from first commit to last push. Bar height shows repository size.</p>
-    <div class="fig"><svg id="tl" role="img" aria-label="Timeline of four repositories from September 2024 to December 2026"></svg></div>
+    <div class="fig"><svg id="tl" role="img" aria-label="Timeline of repositories from September 2024 to December 2026"></svg></div>
   </div>
 
   <nav class="nav">
@@ -104,6 +104,7 @@ footer{margin-top:28px;font-size:14px;color:var(--soft)}
     <a href="Daniel_Ebere_Resume.pdf">[Resume]</a>
     <a href="https://github.com/Danecono2016">[GitHub profile]</a>
     <a href="#Heat_shield">[Heat shield inspection]</a>
+    <a href="#Deep-Learning-Art-Authenticity">[Art authenticity]</a>
     <a href="#Fruit-Detection-">[Fruit detection]</a>
     <a href="#assign1">[Course notebooks]</a>
   </nav>
@@ -127,6 +128,11 @@ const repos=[
  {id:"Heat_shield",name:"Heat_shield",cat:"vision",lang:"Python",kb:10475,start:"2026-03-27",end:"2026-03-27",
   sum:"Automated visual inspection of stamped automotive heat shields, built with Ascension Automation Solutions. The repository holds a ready-to-run inspection station that gives each part an OK, NG or REIMAGE verdict for the PLC and ERP, the YOLOv8s training settings, and PyTorch classifier experiments.",
   page:"heat-shield/",tags:["YOLOv8s","Ultralytics","CLAHE + tiling","OpenCV","PyTorch","DINOv2","PLC / ERP output"],feat:true},
+ {id:"Deep-Learning-Art-Authenticity",name:"Deep-Learning-Art-Authenticity",lbl:"Art authenticity",anchor:"end",cat:"vision",lang:"Jupyter Notebook",kb:7363,start:"2026-04-05",end:"2026-04-05",
+  img:"art-authenticity/static/samples.webp",imgAlt:"Eight labelled training images: original paintings by Van Gogh, Picasso and Titian beside style-transferred imitations in the manner of Picasso, Degas, Chagall and Renoir",imgCap:"Originals and style-transfer imitations from the training set",
+  sum:"Can a neural network tell a real painting from a machine-made imitation of its style? With two teammates I built a dataset of 3,971 original paintings by ten artists and 3,841 imitations made with VGG-19 neural style transfer, then trained CNNs from scratch in PyTorch. Asked only original or transferred, a six-layer CNN got 11,782 of 11,784 test images right. Asked to also name the artist across 20 classes, a ten-layer CNN reached 28.5% artist accuracy while fitting 97.6% of its training data: the binary model had learned the texture marks style transfer leaves, not the artists' styles. SEP 740 Deep Learning final project, McMaster University, March 2026.",
+  page:"art-authenticity/",tags:["PyTorch","CNN from scratch","Neural style transfer","VGG-19","Adam + AMSGrad","Google Colab","Group project"],
+  extra:"Binary test accuracy 99.98%; 20-class artist accuracy 28.5%."},
  {id:"dhw-analytics",name:"Hot water system analytics (SEP 6DA3)",lbl:"Hot water analytics",anchor:"end",ext:1,cat:"course",lang:"Python",kb:0,start:"2025-12-05",end:"2025-12-05",
   img:"images/work/dhw-node-red-dashboard.gif",imgAlt:"Node-RED dashboard showing real-time actual and predicted water temperature, gauges, a prescriptive alert and an hourly comparison chart",imgCap:"Node-RED live dashboard",
   img2:"images/work/dhw-grafana-dashboard.jpg",img2Alt:"Grafana dashboard reading from InfluxDB: actual versus predicted tempered temperature, the temperature delta, mean and max delta, alert severity timeline, current alert state and recent alert gauges",img2Cap:"Grafana analytics (InfluxDB)",
