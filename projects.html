@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Projects | Daniel Ebere</title>
-<meta name="description" content="Machine learning and computer vision projects by Daniel Ebere: heat shield defect detection with YOLOv8s, an autonomous material handling robot, original-versus-style-transfer painting classification, fruit ripeness classification with DenseNet121 and course notebooks.">
+<meta name="description" content="Machine learning and computer vision projects by Daniel Ebere: heat shield defect detection with YOLOv8s, an autonomous material handling robot, a Raspberry Pi smart showroom, original-versus-style-transfer painting classification, fruit ripeness classification with DenseNet121 and course notebooks.">
 <style>
 /* VOICE plain and confident, a hand-built engineer's homepage
    IDEA the repository list as a lab notebook: each project an entry with its date, its code and its measured result
@@ -104,6 +104,7 @@ footer{margin-top:28px;font-size:14px;color:var(--soft)}
     <a href="Daniel_Ebere_Resume.pdf">[Resume]</a>
     <a href="https://github.com/Danecono2016">[GitHub profile]</a>
     <a href="#Heat_shield">[Heat shield inspection]</a>
+    <a href="#Smart-Showroom-Digital-Twin">[Smart showroom]</a>
     <a href="#Material-Handling-Robot">[Delivery robot]</a>
     <a href="#Deep-Learning-Art-Authenticity">[Art authenticity]</a>
     <a href="#Fruit-Detection-">[Fruit detection]</a>
@@ -129,6 +130,10 @@ const repos=[
  {id:"Heat_shield",name:"Heat_shield",cat:"vision",lang:"Python",kb:10475,start:"2026-03-27",end:"2026-03-27",
   sum:"Automated visual inspection of stamped automotive heat shields, built with Ascension Automation Solutions. The repository holds a ready-to-run inspection station that gives each part an OK, NG or REIMAGE verdict for the PLC and ERP, the YOLOv8s training settings, and PyTorch classifier experiments.",
   page:"heat-shield/",tags:["YOLOv8s","Ultralytics","CLAHE + tiling","OpenCV","PyTorch","DINOv2","PLC / ERP output"],feat:true},
+ {id:"Smart-Showroom-Digital-Twin",name:"Smart-Showroom-Digital-Twin",lbl:"Smart showroom",anchor:"start",cat:"robotics",lang:"Python",kb:37039,start:"2026-06-16",end:"2026-06-24",
+  img:"images/work/smart-showroom-strip.webp",imgAlt:"Left: a hand above an ultrasonic sensor with the zone's LED lit. Right: the live dashboard showing an engagement alert and a recommended accessory kit",imgCap:"Hardware test, and the live dashboard during an engagement alert",
+  sum:"A camera-free showroom monitor built for SEP 769 Cyber-Physical Systems (Group 12, McMaster University). Two ultrasonic sensors on a Raspberry Pi detect when someone is within 30 cm of a product and time how long they stay. LEDs and buzzers respond at the display, SQLite logs every reading, and a Flask dashboard on the local Wi-Fi shows each zone live. After 17 seconds of sustained interest, a rule-based engine suggests related accessories. A software filter for missed sensor readings let 96.7% of the weaker sensor's cycles run without a false timer reset.",
+  page:"smart-showroom/",tags:["Raspberry Pi","HC-SR04","Python","Flask","SQLite","Digital twin","Group project"],codeLabel:"Report, slides and videos"},
  {id:"Deep-Learning-Art-Authenticity",name:"Deep-Learning-Art-Authenticity",lbl:"Art authenticity",anchor:"end",cat:"vision",lang:"Jupyter Notebook",kb:7363,start:"2026-04-05",end:"2026-04-05",
   img:"art-authenticity/static/samples.webp",imgAlt:"Eight labelled training images: original paintings by Van Gogh, Picasso and Titian beside style-transferred imitations in the manner of Picasso, Degas, Chagall and Renoir",imgCap:"Originals and style-transfer imitations from the training set",
   sum:"Can a neural network tell a real painting from a machine-made imitation of its style? With two teammates I built a dataset of 3,971 original paintings by ten artists and 3,841 imitations made with VGG-19 neural style transfer, then trained CNNs from scratch in PyTorch. Asked only original or transferred, a six-layer CNN got 11,782 of 11,784 test images right. Asked to also name the artist across 20 classes, a ten-layer CNN reached 28.5% artist accuracy while fitting 97.6% of its training data: the binary model had learned the texture marks style transfer leaves, not the artists' styles. SEP 740 Deep Learning final project, McMaster University, March 2026.",
@@ -154,7 +159,7 @@ const repos=[
   sum:"Personal homepage served by GitHub Pages: professional experience, selected engineering work, education and skills, in a hand-built HTML page.",
   tags:["HTML / CSS","GitHub Pages"],link:"https://danecono2016.github.io"}
 ];
-const CATS=[["all","All"],["vision","Computer vision"],["robotics","Robotics"],["course","Coursework"],["web","Website"]];
+const CATS=[["all","All"],["vision","Computer vision"],["robotics","Robotics & IoT"],["course","Coursework"],["web","Website"]];
 const steps=[["1A","Raw images",5.7],["1B","CLAHE + tiles",56.7],["1C","+ offline aug.",69.8],["1D","+ runtime aug.",89.0],["1E","Both aug.",90.5],["2E","+ 2nd camera",98.1]];
 const dets=[["YOLOv8n",86],["YOLOv8s",98],["YOLOv8m",85],["YOLO11n",82],["YOLO11s",92]];
 const gal=[["edge_defect","Edge defect",0.95],["split","Split",0.89],["dent","Dent",0.95],["scratch","Scratch",0.94],["unhemming","Unhemming",0.93],["cut_off","Cut off",0.95],["hole_defect","Hole defect",0.93],["clean","No defect",null]];
@@ -171,7 +176,7 @@ const totalKB=repos.reduce((a,r)=>a+r.kb,0);
 
 document.getElementById("nums").innerHTML=[
  [repos.filter(r=>!r.ext).length,"public repositories"],
- [(totalKB/1024).toFixed(1)+" MB","of code, notebooks and reports"],
+ [(totalKB/1024).toFixed(1)+" MB","of code, notebooks, reports and videos"],
  ["98.1%","defect recall, heat shield detector"]
 ].map(([v,l],i)=>`<div class="num"><b${i==2?' class="hot"':''}>${esc(v)}</b><span>${esc(l)}</span></div>`).join("");
 
@@ -199,13 +204,13 @@ const feat=()=>`<div class="feat">
 </div>`;
 
 document.getElementById("list").innerHTML=repos.map(r=>{
- const span=r.start==r.end?fmt(r.start):fmt(r.start)+" to "+fmt(r.end);
+ const span=fmt(r.start)==fmt(r.end)?fmt(r.start):fmt(r.start)+" to "+fmt(r.end);
  const url=r.ext?"#"+r.id:"https://github.com/Danecono2016/"+encodeURIComponent(r.name);
  return `<article class="repo" id="${esc(r.id)}" data-cat="${r.cat}">
   <div class="when"><b>${esc(d(r.end).getFullYear())}</b>${esc(span)}</div>
   <div>
    <h2><a href="${url}">${esc(r.name)}</a></h2>
-   <div class="meta"><i><span class="dot" style="background:${LANG[r.lang]}"></span>${esc(r.lang)}</i>${r.ext?"<i>McMaster course project</i>":`<i>${r.kb>=1024?(r.kb/1024).toFixed(1)+" MB":r.kb+" KB"}</i>`}${r.link?`<i><a href="${esc(r.link)}">Live site</a></i>`:""}${r.page?`<i><a href="${esc(r.page)}"><b>Project page</b></a></i>`:""}${r.ext?"":`<i><a href="${url}">Unofficial code</a></i>`}</div>
+   <div class="meta"><i><span class="dot" style="background:${LANG[r.lang]}"></span>${esc(r.lang)}</i>${r.ext?"<i>McMaster course project</i>":`<i>${r.kb>=1024?(r.kb/1024).toFixed(1)+" MB":r.kb+" KB"}</i>`}${r.link?`<i><a href="${esc(r.link)}">Live site</a></i>`:""}${r.page?`<i><a href="${esc(r.page)}"><b>Project page</b></a></i>`:""}${r.ext?"":`<i><a href="${url}">${esc(r.codeLabel||"Unofficial code")}</a></i>`}</div>
    ${r.img?`<a href="${esc(r.img)}"><img class="shot" src="${esc(r.img)}" alt="${esc(r.imgAlt)}" loading="lazy"></a>${r.imgCap?`<div class="cap">${esc(r.imgCap)}</div>`:""}`:""}${r.img2?`<a href="${esc(r.img2)}"><img class="shot" src="${esc(r.img2)}" alt="${esc(r.img2Alt)}" loading="lazy"></a>${r.img2Cap?`<div class="cap">${esc(r.img2Cap)}</div>`:""}`:""}<p>${esc(r.sum)}</p>${r.extra?`<p>${esc(r.extra)}</p>`:""}
    <ul class="tags">${r.tags.map(t=>`<li>${esc(t)}</li>`).join("")}</ul>
    ${r.feat?feat():""}
@@ -215,7 +220,7 @@ const fb=document.getElementById("filters");
 let cur="all";
 try{cur=localStorage.getItem("gh-filter")||"all"}catch(e){}
 const applyF=()=>{
- fb.innerHTML=CATS.map(([k,l])=>{const n=k=="all"?repos.length:repos.filter(r=>r.cat==k).length;return `<button type="button" id="f-${k}" data-k="${k}" aria-pressed="${k==cur}">${l} (${n})</button>`}).join("");
+ fb.innerHTML=CATS.map(([k,l])=>{const n=k=="all"?repos.length:repos.filter(r=>r.cat==k).length;return `<button type="button" id="f-${k}" data-k="${k}" aria-pressed="${k==cur}">${esc(l)} (${n})</button>`}).join("");
  for(const a of document.querySelectorAll(".repo"))a.hidden=!(cur=="all"||a.dataset.cat==cur);
 };
 fb.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;cur=b.dataset.k;try{localStorage.setItem("gh-filter",cur)}catch(e){}applyF();drawSteps()});
@@ -233,7 +238,7 @@ const drawTl=()=>{
   if(!m)s+=`<text x="${X+4}" y="${base+22}">${y}</text>`;}
  const sorted=[...repos].sort((a,b)=>d(a.start)-d(b.start));
  sorted.forEach((r,i)=>{
-  const a=x(+d(r.start)),b=Math.max(x(+d(r.end)),a+8),h=r.ext?40:Math.max(10,Math.sqrt(r.kb/10475)*maxH);
+  const a=x(+d(r.start)),b=Math.max(x(+d(r.end)),a+8),h=r.ext?40:Math.max(10,Math.min(1,Math.sqrt(r.kb/10475))*maxH);
   const lbl=W<520?(r.lbl||r.name).replace(".github.io","").replace(/-$/,"").slice(0,12):(r.lbl||r.name);
   const anchor=r.anchor||(a>W*0.75?"end":"start"),tx=anchor=="end"?b:a;
   s+=`<a href="#${esc(r.id)}"><rect x="${a}" y="${base-h}" width="${b-a}" height="${h}" fill="${LANG[r.lang]}" opacity=".9"><title>${esc(r.name)}</title></rect>

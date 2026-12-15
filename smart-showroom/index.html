@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI-Powered Smart Showroom Digital Twin</title>
+<meta name="description" content="A camera-free showroom monitor on a Raspberry Pi: ultrasonic sensors, LEDs, buzzers, SQLite logging and a live Flask dashboard. SEP 769 Cyber-Physical Systems, McMaster University, June 2026.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE academic project page, same template as fruit-detection/ and heat-shield/
+   IDEA a cyber-physical systems course project page: title, authors, buttons, demo video with chapters, abstract, components, software, lessons
+   PICTURE the team's own demo video and stills, plus the slide diagrams
+   COLOUR white ground, near-black ink, grey rules, dark rounded buttons, coral accent
+   TYPE Google Sans where installed, Noto Sans otherwise
+   LAYOUT 960px centred column; phones stack every grid to one or two columns */
+:root{color-scheme:light;--ink:#363636;--head:#222;--soft:#6b6b6b;--rule:#d6dbdf;--light:#f5f5f5;--btn:#363636;--hot:#d0705e}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:#fff;color:var(--ink);font:16px/1.6 "Noto Sans",Arial,sans-serif;overflow-x:clip}
+a{color:#3273dc}
+a:hover{color:#363636}
+a:focus-visible,button:focus-visible{outline:2px solid #3273dc;outline-offset:2px}
+.wrap{max-width:960px;margin:0 auto;padding:0 max(4vw,16px)}
+.hero{padding:56px 0 28px;text-align:center}
+h1{font-family:"Google Sans","Noto Sans",sans-serif;font-size:clamp(30px,4.4vw,44px);line-height:1.15;color:var(--head);font-weight:600;margin:0 0 14px;text-wrap:balance}
+.venue{font-size:20px;color:var(--soft);margin:0 0 16px}
+.authors{font-size:19px;margin:0 0 4px}
+.authors span{display:inline-block;margin:0 10px}
+.affil{font-size:16px;color:var(--soft)}
+.links{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin:22px 0 0}
+.btn{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 20px;border-radius:999px;background:var(--btn);color:#fff!important;text-decoration:none;font-size:16px}
+.btn:hover{background:#111}
+.btn svg{width:18px;height:18px;fill:currentColor}
+.hr{height:1px;background:var(--rule);margin:44px 0}
+section{scroll-margin-top:16px}
+h2{font-family:"Google Sans","Noto Sans",sans-serif;font-size:28px;color:var(--head);text-align:center;margin:0 0 18px;font-weight:600}
+h3{font-size:19px;color:var(--head);margin:28px 0 10px}
+p{margin:0 0 14px}
+.just{text-align:justify;hyphens:auto}
+.cap{font-size:15px;color:var(--soft);margin:10px 0 0;text-align:center}
+.cap b{color:var(--ink)}
+.light{background:var(--light);padding:28px 0;margin-top:28px}
+.demo{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:28px;align-items:start;max-width:820px;margin:0 auto}
+.demo video{display:block;width:100%;height:auto;aspect-ratio:432/720;border-radius:8px;background:#111}
+.chap{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.chap button{display:grid;grid-template-columns:3.2em minmax(0,1fr);gap:10px;align-items:baseline;width:100%;min-height:44px;padding:8px 12px;border:1px solid var(--rule);border-radius:6px;background:#fff;font:inherit;font-size:15px;color:var(--ink);text-align:left;cursor:pointer}
+.chap button:hover{border-color:#999}
+.chap button[aria-current=true]{border-color:var(--hot);background:#fdf3f1}
+.chap em{font-style:normal;color:var(--soft);font-variant-numeric:tabular-nums}
+.chap b{color:var(--head)}
+.facts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:18px 0 0}
+.facts div{text-align:center;padding:12px 6px;border:1px solid var(--rule);border-radius:6px;background:#fff}
+.facts b{display:block;font-size:26px;color:var(--head);line-height:1.15;white-space:nowrap}
+.facts span{font-size:14px;color:var(--soft)}
+.flow{display:flex;flex-wrap:wrap;align-items:stretch;justify-content:center}
+.flow div{flex:1 1 100px;background:#fff;border:1px solid var(--rule);border-radius:6px;padding:10px 8px;text-align:center;font-size:14px;line-height:1.35;position:relative;margin:6px 14px 6px 0}
+.flow div:not(:last-child)::after{content:"";position:absolute;right:-13px;top:50%;border:6px solid transparent;border-left:7px solid #999;transform:translateY(-50%)}
+.flow b{display:block;font-size:13px;color:var(--head);font-family:Consolas,Menlo,monospace}
+.flow .end{border-color:var(--hot)}
+.comps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.comp{display:grid;grid-template-columns:120px minmax(0,1fr);gap:14px;border:1px solid var(--rule);border-radius:8px;padding:12px;align-items:start}
+.comp img{display:block;width:100%;height:auto;aspect-ratio:432/720;object-fit:cover;border-radius:4px;background:#eee}
+.comp h3{margin:0 0 4px;font-size:17px}
+.comp .tag{display:inline-block;font-size:12px;color:var(--soft);border:1px solid var(--rule);border-radius:999px;padding:0 8px;margin:0 0 6px}
+.comp p{font-size:15px;margin:0}
+.wide{margin:0 auto;max-width:760px}
+.wide img{display:block;width:100%;height:auto;border-radius:4px}
+.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.pair figure{margin:0}.pair img{display:block;width:100%;height:auto;border-radius:4px;border:1px solid var(--rule)}
+.pair figcaption{font-size:14px;color:var(--soft);padding:5px 2px 0;text-align:center}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;align-items:start}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{padding:7px 10px;border-bottom:1px solid var(--rule);text-align:left;vertical-align:top}
+th{color:var(--head);font-weight:600;border-bottom:2px solid #bbb}
+td.m{font-family:Consolas,Menlo,monospace;font-size:14px;white-space:nowrap}
+code{font:14px Consolas,Menlo,monospace;background:var(--light);padding:1px 5px;border-radius:3px}
+pre{background:var(--light);border-radius:6px;padding:14px 16px;overflow-x:auto;font:14px/1.5 Consolas,Menlo,monospace;margin:0 0 14px}
+pre code{background:none;padding:0}
+ul.tidy{margin:0 0 14px;padding-left:22px}ul.tidy li{margin:0 0 8px}
+footer{text-align:center;font-size:14px;color:var(--soft);padding:36px 0 48px;background:var(--light);margin-top:44px}
+@media(max-width:760px){.demo,.two,.pair,.comps{grid-template-columns:minmax(0,1fr)}.demo video{max-width:300px;margin:0 auto}.facts{grid-template-columns:repeat(2,minmax(0,1fr))}.flow div{flex-basis:40%}.flow div::after{display:none}}
+@media(max-width:600px){.just{text-align:left}.flow div{margin:4px}.comp{grid-template-columns:96px minmax(0,1fr)}table{font-size:13px}th,td{padding:6px 5px}td.m{white-space:normal}.authors{font-size:17px}}
+.wdemo{max-width:820px;margin:0 auto}.wdemo video{display:block;width:100%;height:auto;aspect-ratio:1280/576;border-radius:8px;border:1px solid var(--rule);background:#111}.wdemo .chap{grid-template-columns:repeat(2,minmax(0,1fr));margin-top:12px}@media(max-width:600px){.wdemo .chap{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+
+<header class="hero">
+ <div class="wrap">
+  <h1>AI-Powered Smart Showroom Digital Twin</h1>
+  <p class="venue">SEP 769 Cyber-Physical Systems · Group 12 course project · June 2026</p>
+  <p class="authors"><span>Roshni S Rana</span> <span>Chironjib Datta Chinmoy</span> <span><a href="../index.html">Daniel Ebere</a></span> <span>Iliyan Moosani</span></p>
+  <p class="affil">McMaster University</p>
+  <nav class="links">
+   <a class="btn" href="https://github.com/Danecono2016/Smart-Showroom-Digital-Twin"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0a8 8 0 0 0-2.53 15.59c.4.07.55-.17.55-.38v-1.33c-2.23.48-2.7-1.07-2.7-1.07-.36-.92-.89-1.17-.89-1.17-.73-.5.06-.49.06-.49.8.06 1.23.83 1.23.83.72 1.22 1.87.87 2.33.67.07-.52.28-.87.5-1.07-1.78-.2-3.65-.89-3.65-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.6 7.6 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.28.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48v2.2c0 .21.15.46.55.38A8 8 0 0 0 8 0z"/></svg>GitHub</a>
+   <a class="btn" href="https://github.com/Danecono2016/Smart-Showroom-Digital-Twin/blob/main/docs/final_report.pdf"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 1h7l3 3v11H3zm6 1v3h3M5 8h6v1H5zm0 2h6v1H5zm0 2h4v1H5z"/></svg>Report</a>
+   <a class="btn" href="#demo"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2l10 6-10 6z"/></svg>Demo</a>
+   <a class="btn" href="https://github.com/JetRoboticAI/cps-SS-2026/tree/main/SmartShowroomDigitalTwin_Group12"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 2h5v5H2zm7 0h5v5H9zM2 9h5v5H2zm7 0h5v5H9z"/></svg>Source code</a>
+  </nav>
+ </div>
+</header>
+
+<div class="wrap">
+ <section id="demo">
+  <div class="wdemo">
+   <video id="vd" controls muted playsinline preload="metadata" poster="static/dashboard.webp"><source src="static/dashboard_demo.mp4" type="video/mp4"><a href="static/dashboard_demo.mp4">Download the dashboard video</a></video>
+   <p class="cap"><b>Live dashboard.</b> Screen recording, 41 seconds, no sound. Pick a step to jump to it.</p>
+   <ol class="chap" data-v="vd"><li><button type="button" data-t="11"><em>0:11</em><span><b>Detected.</b> A hand at the Smart Ring zone starts the dwell timer.</span></button></li><li><button type="button" data-t="17"><em>0:17</em><span><b>Interested.</b> The score climbs with dwell time.</span></button></li><li><button type="button" data-t="25"><em>0:25</em><span><b>Alert.</b> The score reaches 100 and the buzzer turns on.</span></button></li><li><button type="button" data-t="27"><em>0:27</em><span><b>Recommendation.</b> The Smart Ring Band Kit appears.</span></button></li></ol>
+  </div>
+ </section>
+</div>
+
+<div class="light">
+ <div class="wrap">
+  <h2>Abstract</h2>
+  <p class="just">Online stores know what shoppers look at. Physical showrooms mostly do not. This prototype measures interest without a camera: two ultrasonic sensors on a Raspberry Pi detect when someone is near a product and time how long they stay. LEDs and buzzers respond at the display, a SQLite database keeps the history, and a web dashboard on the local Wi-Fi acts as the digital twin, showing each zone's distance, dwell time and engagement score. When interest is sustained, a rule-based engine suggests related accessories.</p>
+  <div class="facts">
+   <div><b>2</b><span>product zones</span></div>
+   <div><b>30 cm</b><span>detection range</span></div>
+   <div><b>96.7%</b><span>Sensor 2 cycles timed without a false reset</span></div>
+   <div><b>124 ms</b><span>average dashboard latency</span></div>
+  </div>
+ </div>
+</div>
+
+<div class="wrap">
+ <section id="how">
+  <div class="hr"></div>
+  <h2>From presence to recommendation</h2>
+  <div class="flow">
+   <div><b>0 s</b>closer than 30 cm, LED on</div>
+   <div><b>5 s</b>Interested, score 33</div>
+   <div><b>12 s</b>Highly Interested, score 80</div>
+   <div><b>15 s</b>score 100, buzzer on</div>
+   <div class="end"><b>17 s</b>accessory bundle on the dashboard</div>
+  </div>
+  <p class="cap">The 2-second gap avoids a suggestion for someone who walks away as the buzzer starts.</p>
+ </section>
+
+ <section id="hardware">
+  <div class="hr"></div>
+  <h2>Hardware</h2>
+  <div class="demo">
+   <video id="vh" controls muted playsinline preload="metadata" poster="static/hardware_poster.jpg" style="aspect-ratio:540/960"><source src="static/hardware_demo.mp4" type="video/mp4"><a href="static/hardware_demo.mp4">Download the hardware video</a></video>
+   <div>
+    <h3 style="margin-top:0">Hardware test</h3>
+    <p style="font-size:15px">Filmed during testing with a short buzzer threshold of about 3 seconds. 81 seconds, no sound.</p>
+    <ol class="chap" data-v="vh"><li><button type="button" data-t="10"><em>0:10</em><span><b>The rig.</b> Raspberry Pi, breadboard and both sensors.</span></button></li><li><button type="button" data-t="44"><em>0:44</em><span><b>Zone 1.</b> Its LED lights up.</span></button></li><li><button type="button" data-t="48"><em>0:48</em><span><b>Zone 1 readings.</b> The terminal shows distance, dwell time, LED and buzzer.</span></button></li><li><button type="button" data-t="62"><em>1:02</em><span><b>Zone 2.</b> A hand above the sensor lights the second LED.</span></button></li><li><button type="button" data-t="70"><em>1:10</em><span><b>Zone 2 readings.</b> The timer keeps counting through missed readings.</span></button></li></ol>
+   </div>
+  </div>
+  <div class="two" style="margin-top:28px">
+   <div class="scroll"><table>
+    <tr><th>Device</th><th>Zone 1</th><th>Zone 2</th></tr>
+    <tr><td>HC-SR04 TRIG</td><td class="m">GPIO 23</td><td class="m">GPIO 5</td></tr>
+    <tr><td>HC-SR04 ECHO</td><td class="m">GPIO 24</td><td class="m">GPIO 6</td></tr>
+    <tr><td>LED (330 Ω)</td><td class="m">GPIO 17</td><td class="m">GPIO 27</td></tr>
+    <tr><td>Active buzzer</td><td class="m">GPIO 18</td><td class="m">GPIO 22</td></tr>
+   </table>
+   <p class="cap" style="text-align:left">The sensors output 5 V but the Pi's inputs accept 3.3 V, so each ECHO line has a 1 kΩ / 2 kΩ voltage divider.</p></div>
+   <div class="wide"><img src="static/hardware.webp" alt="Raspberry Pi connected by ribbon cable to a breadboard with two ultrasonic sensors, LEDs and buzzers" width="869" height="633" loading="lazy"></div>
+  </div>
+ </section>
+
+ <section id="software">
+  <div class="hr"></div>
+  <h2>Software</h2>
+  <ul class="tidy">
+   <li><b>Sensor loop.</b> A background thread reads both sensors, updates the timers and scores, and drives the LEDs and buzzers, with a 0.15 s pause between cycles.</li>
+   <li><b>Dashboard.</b> A Flask server on port 5000 shows the latest state to any device on the same Wi-Fi and refreshes every 2 seconds.</li>
+   <li><b>Storage.</b> Every cycle is saved to SQLite: distances, dwell times, scores, LED and buzzer states, and the recommendation.</li>
+  </ul>
+ </section>
+
+ <section id="results">
+  <div class="hr"></div>
+  <h2>The glitch that kept resetting the timer</h2>
+  <p>Sensor 2 returned no reading in about 15.3% of cycles, even with a hand held still. Each miss reset the dwell timer, so the buzzer fired late or never. The team fixed it in software: the timer now resets only after five misses in a row, about 0.75 seconds. With that filter, 96.7% of Sensor 2's cycles were timed without a false reset. Sensor 1 gave valid readings 99.8% of the time in a 10-minute stress test.</p>
+  <p>In the report's dwell tests, run with a 10-second threshold, the buzzer fired on time in all 10 trials on Sensor 1 and 9 of 10 on Sensor 2. The last one fired at 10.2 seconds.</p>
+  <h3>Limits and next steps</h3>
+  <p>The prototype covers two zones and cannot tell a customer from a staff member. The report proposes MQTT for more zones, InfluxDB for storage, and machine learning models trained on the logged data.</p>
+  <p><b>Tools:</b> Python, Raspberry Pi, RPi.GPIO, Flask, SQLite, HC-SR04.</p>
+ </section>
+</div>
+
+<footer>
+ <div class="wrap">
+  <p><a href="../index.html">Daniel Ebere</a> · <a href="../projects.html">All projects</a> · <a href="https://github.com/Danecono2016/Smart-Showroom-Digital-Twin">Project on GitHub</a></p>
+  <p style="margin:0">Videos, photos and results are from the team's final report and presentation.</p>
+ </div>
+</footer>
+
+<script>
+document.querySelectorAll(".chap").forEach(c=>{
+ const v=document.getElementById(c.dataset.v),bs=[...c.querySelectorAll("button")];
+ bs.forEach(b=>b.addEventListener("click",()=>{v.currentTime=+b.dataset.t;v.play().catch(()=>{})}));
+ v.addEventListener("timeupdate",()=>{let k=-1;bs.forEach((b,i)=>{if(v.currentTime>=+b.dataset.t-0.2)k=i});bs.forEach((b,i)=>b.setAttribute("aria-current",i==k?"true":"false"))});
+});
+</script>
+</body>
+</html>
